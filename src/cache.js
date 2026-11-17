@@ -54,12 +54,17 @@ async function initDashboard() {
       let cachedResp = await cache.match(jsonUrl);
       
       if (cachedResp) {
-        data = await cachedResp.json();
+        const textoCache = await cachedResp.text();
+        data = JSON.parse(textoCache);
         // Background validation (Stale-While-Revalidate)
         fetch(jsonUrl).then(async networkResp => {
           if (networkResp.ok) {
-            const networkData = await networkResp.clone().json();
-            if (networkData.meta && data.meta && networkData.meta.generatedAt !== data.meta.generatedAt) {
+            // Compara o arquivo inteiro, não só meta.generatedAt: uma mudança
+            // que não mexeu na data ficava presa no cache, e o card de alunos
+            // inventores aparecia com 0 (17/11/2026).
+            const textoRede = await networkResp.clone().text();
+            if (textoRede !== textoCache) {
+              const networkData = JSON.parse(textoRede);
               await cache.put(jsonUrl, networkResp);
               // Antes só avisava e pedia para recarregar: até lá a tela mostrava
               // a versão velha, e um campo novo aparecia zerado (TAE 0,0% nos

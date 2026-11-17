@@ -26,7 +26,12 @@ function documentoComEstado() {
 }
 
 const meta = generatedAt => ({ generatedAt, minYear: 2000, maxYear: 2026, sourceDates: {} });
-const resposta = corpo => ({ ok: true, json: async () => corpo, clone() { return resposta(corpo); } });
+const resposta = corpo => ({
+  ok: true,
+  json: async () => corpo,
+  text: async () => JSON.stringify(corpo),
+  clone() { return resposta(corpo); }
+});
 
 function contexto(cacheado, rede) {
   const guardados = [];
@@ -69,6 +74,17 @@ describe('initDashboard', () => {
     expect(ctx.processData).toHaveBeenCalledTimes(2);
     expect(guardados).toHaveLength(1);
     expect(ctx.showToast).toHaveBeenCalledWith('Dados atualizados.');
+  });
+
+  test('conteúdo novo com o mesmo generatedAt também substitui o cache', async () => {
+    const velho = { meta: meta('2026-11-16T14:32:41Z'), inovacao: [{ Numero: '1' }] };
+    const novo = { meta: meta('2026-11-16T14:32:41Z'), inovacao: [{ Numero: '1', Alunos: ['a1'] }] };
+    const { ctx, guardados } = contexto(velho, novo);
+
+    await ctx.initDashboard();
+    await esperarRevalidacao();
+    expect(estado(ctx).raw.inovacao[0].Alunos).toEqual(['a1']);
+    expect(guardados).toHaveLength(1);
   });
 
   test('mesma versão na rede não desenha a tela de novo', async () => {
