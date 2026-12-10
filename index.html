@@ -80,6 +80,7 @@
         <button class="tab-btn" id="aba-orientacoes" data-target="tab-orientacoes" role="tab" aria-selected="false" aria-controls="tab-orientacoes" tabindex="-1">Orientações</button>
         <button class="tab-btn" id="aba-posgraduacao" data-target="tab-posgraduacao" role="tab" aria-selected="false" aria-controls="tab-posgraduacao" tabindex="-1">Pós-Graduação</button>
         <button class="tab-btn" id="aba-ic" data-target="tab-ic" role="tab" aria-selected="false" aria-controls="tab-ic" tabindex="-1">Iniciação Científica</button>
+        <button class="tab-btn" id="aba-titulacao" data-target="tab-titulacao" role="tab" aria-selected="false" aria-controls="tab-titulacao" tabindex="-1" data-lancamento="titulacao" hidden>Titulação</button>
     </div>
 
     <!-- Tab 1: Produção Científica -->
@@ -395,6 +396,51 @@
         </div>
     </section>
 
+    <!-- Tab 9: Titulação (lançamento em 23/12/2026 às 18h — ver src/titulacao.js) -->
+    <section id="tab-titulacao" class="tab-content" role="tabpanel" aria-labelledby="aba-titulacao" tabindex="0" data-lancamento="titulacao" hidden>
+        <div class="chart-card" style="margin-bottom: 1.5rem;">
+            <div class="chart-title">Filtros da Titulação <span id="titulacao-data" style="font-weight: 400; font-size: 0.8rem; color: #666;"></span></div>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                <label class="sr-only" for="titulacao-categoria-filter">Categoria</label>
+                <select id="titulacao-categoria-filter" style="min-width: 220px; font-size: 0.85rem; padding: 0.35rem 0.6rem;" title="Docentes ou técnicos administrativos.">
+                    <option value="Docente" selected>Docentes</option>
+                    <option value="Técnico administrativo">Técnicos Administrativos</option>
+                </select>
+                <label class="sr-only" for="titulacao-vinculo-filter">Vínculo</label>
+                <select id="titulacao-vinculo-filter" style="min-width: 160px; font-size: 0.85rem; padding: 0.35rem 0.6rem;" title="Efetivos, substitutos ou visitantes.">
+                    <option value="all">Todos os Vínculos</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="kpi-grid" id="kpi-titulacao"></div>
+
+        <div class="charts-container">
+            <div class="chart-row-full chart-card">
+                <div class="chart-title" title="Servidores em cada nível de titulação, separados por vínculo.">Servidores por Titulação</div>
+                <div class="chart-wrapper"><canvas id="chart-titulacao-niveis" role="img" aria-label="Gráfico: Servidores por Titulação, separados por vínculo"></canvas></div>
+            </div>
+            <div class="chart-row-full chart-card">
+                <div class="chart-title" title="Composição do quadro de cada campus por titulação, em percentual do próprio campus. O número depois do nome é o total de servidores. Ordem: tamanho do quadro.">Titulação por Campus (% do quadro do campus)</div>
+                <div class="chart-wrapper extra-alta"><canvas id="chart-titulacao-campus" role="img" aria-label="Gráfico: Titulação por Campus, em percentual do quadro de cada campus"></canvas></div>
+            </div>
+            <div class="chart-row-full chart-card">
+                <div class="chart-title" title="Doutores por campus. O tamanho do círculo segue o número de doutores.">Doutores por Campus</div>
+                <div class="map-container tall"><div id="map-titulacao" style="height: 100%; width: 100%;"></div></div>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <div class="table-actions">
+                <button class="table-toggle-btn" onclick="toggleTable('table-titulacao-container', this)">Exibir Tabela por Campus e Titulação</button>
+                <button id="btn-export-titulacao" class="export-btn" aria-label="Exportar o relatório da Titulação para Excel" onclick="exportarTitulacao()">Exportar Relatório (Excel)</button>
+            </div>
+            <div id="table-titulacao-container" class="table-container">
+                <div id="table-titulacao-content"></div>
+            </div>
+        </div>
+    </section>
+
     <!-- Methodology Modal -->
     <div class="modal-overlay" id="methodology-modal" role="dialog" aria-modal="true" aria-labelledby="methodology-modal-title" aria-hidden="true">
         <div class="modal-content">
@@ -436,6 +482,11 @@
                         <em>Pós-Graduação</em><br>
                         Dados dos programas de pós-graduação do IFBA, incluindo matrículas, status de alunos e informações sobre cursos de mestrado, doutorado e especialização.
                     </div>
+                    <div class="data-source-card" data-lancamento="titulacao" hidden>
+                        <strong>Cadastro de Servidores (SUAP/SIAPE)</strong><br>
+                        <em>Titulação</em><br>
+                        Servidores com vínculo ativo, pela API de servidores do SUAP, e a titulação de cada um, pelo cadastro do SIAPE mostrado no SUAP. Entram os docentes (efetivos, substitutos e visitantes) e os técnicos administrativos; os aposentados ficam de fora.
+                    </div>
                     <div class="data-source-card">
                         <strong>Planilha Compartilhada (Coordenação de IC/PRPGI)</strong><br>
                         <em>Iniciação Científica e Tecnológica</em><br>
@@ -475,6 +526,24 @@
                     <p><strong>Nome do programa.</strong> O SUAP não tem cadastro único de curso: cada campus digita o nome do seu jeito. Em setembro de 2026, os mesmos 27 programas chegavam com 60 nomes diferentes — o curso de Ensino de Ciências aparecia como <em>"Ciência e Dez!"</em>, <em>"Ciência é Dez!"</em>, <em>Ciência é 10</em> e <em>Séries Finais do Ensino Fundamental</em>. O painel resolve cada nome para uma forma única, com a grafia da <a href="https://portal.ifba.edu.br/prpgi/cursos/especializacoes/" target="_blank" rel="noopener">página de cursos da PRPGI</a>. Um nome novo que o painel ainda não conheça aparece como está, e não é somado ao programa.</p>
                     <p><strong>Filtros.</strong> Período e campus vêm da barra do topo, como nas outras abas. Programa, categoria e situação são os três seletores da própria aba.</p>
                     <p><strong>Exportação.</strong> O botão no fim da aba baixa um arquivo Excel do recorte atual: uma capa com os filtros aplicados, uma planilha por indicador da tela e uma planilha com uma linha por aluno. A planilha de situação traz o grupo e a situação de origem do SUAP, para a regra de agrupamento poder ser conferida. O arquivo não traz nome, matrícula nem e-mail.</p>
+                </div>
+
+                <div class="modal-section" data-lancamento="titulacao" hidden>
+                    <h3>Titulação</h3>
+                    <p>A aba mostra a qualificação dos docentes e dos técnicos administrativos do IFBA numa data: a do cadastro do SUAP indicada no topo da aba. Por isso, o filtro de período não se aplica. O campus vem da barra do topo; categoria e vínculo são os seletores da própria aba.</p>
+                    <p><strong>Regras de contagem.</strong></p>
+                    <ul>
+                        <li>A titulação é a do cadastro do SIAPE mostrado no SUAP.</li>
+                        <li>O RSC (Reconhecimento de Saberes e Competências) muda a retribuição, não o título: Mestre+RSC-III conta como mestrado, Pós-graduação+RSC-II como especialização e Graduação+RSC-I como graduação.</li>
+                        <li>Pós-doutorado conta como doutorado.</li>
+                        <li>Aperfeiçoamento e especialização de nível médio contam como ensino médio ou técnico.</li>
+                        <li>Pós-graduação: especialização, mestrado ou doutorado.</li>
+                        <li><em>Outra</em>: registros do SIAPE que não são um nível de escolaridade, como cursos de qualificação profissional.</li>
+                        <li><em>Sem registro no SUAP</em>: servidor ativo sem titulação no cadastro. Não quer dizer que o servidor não tem título. É comum entre os professores substitutos.</li>
+                    </ul>
+                    <p><strong>Vínculo.</strong> Efetivos são os cargos permanentes, inclusive em exercício provisório, cedidos e em colaboração. Substitutos e visitantes têm contrato temporário. Os técnicos administrativos são todos efetivos.</p>
+                    <p><strong>Campus.</strong> É o campus do servidor no SUAP. A Reitoria (REI) aparece como unidade própria. Os servidores sem campus no SUAP entram só no total do IFBA.</p>
+                    <p><strong>Exportação.</strong> O botão no fim da aba baixa um arquivo Excel do recorte atual, com a capa dos filtros, o resumo, a titulação por vínculo e o quadro por campus. O arquivo só tem contagens: nenhum nome nem matrícula.</p>
                 </div>
 
                 <div class="modal-section">
@@ -570,6 +639,7 @@
     <script src="src/export.js"></script>
     <script src="src/pesquisadores.js"></script>
     <script src="src/posgraduacao.js"></script>
+    <script src="src/titulacao.js"></script>
     <script src="src/cache.js"></script>
 
     <!-- Map modal -->

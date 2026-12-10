@@ -108,6 +108,7 @@ select:focus { border-color: var(--accent); }
 .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
 .kpi-label { font-size: 0.8rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.3rem; font-weight: 600; }
 .kpi-value { font-size: 2rem; font-weight: 800; color: #32a041; line-height: 1; }
+.kpi-sub { font-size: 0.75rem; color: #666; margin-top: 0.35rem; }
 
 @media (max-width: 766px) {
   .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1rem; }

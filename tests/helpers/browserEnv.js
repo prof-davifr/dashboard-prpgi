@@ -131,7 +131,7 @@ function loadScript(ctx, scriptPath) {
  */
 const DASHBOARD_SCRIPTS = [
   'core.js', 'filters.js', 'charts.js', 'maps.js', 'tables.js', 'export.js',
-  'pesquisadores.js', 'posgraduacao.js', 'cache.js'
+  'pesquisadores.js', 'posgraduacao.js', 'titulacao.js', 'cache.js'
 ];
 
 /**

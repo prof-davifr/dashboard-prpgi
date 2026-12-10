@@ -35,6 +35,7 @@
 │   ├── scraper-DGP/        # Grupos de pesquisa (.csv)
 │   ├── scraper-SUAPPos/    # Pós-graduação (.csv)
 │   ├── nit/                # Planilha do setor de PI da PRPGI (.xlsx, §2.6)
+│   ├── scraper-SUAPTitulacao/ # Titulação dos servidores (.json, §2.7)
 │   └── ic/                 # Iniciação Científica (.xlsx)
 ├── src/
 │   ├── script.js         # Lógica principal do dashboard
@@ -101,14 +102,15 @@ O pipeline extrai o **ID numérico** (mín. 7 dígitos) e o **nome completo** pa
 #### Frequência de atualização
 Mensal e automática, desde 19/10/2026 — ver §2.1.1.
 
-#### 2.1.1 Coleta automática do SUAP (Lattes e Pós-Graduação)
+#### 2.1.1 Coleta automática do SUAP (Lattes, Pós-Graduação e Titulação)
 
 O SUAP exige login institucional e o runner público do GitHub não o alcança. Por
 isso a coleta roda na máquina do assessor, como a do INPI (§2.5) e a da lista de
 grupos do DGP:
 
 - **Script**: `scripts/atualizar-suap.sh`. Chama os dois coletores irmãos
-  (`scraper-SUAPPos` e `scraper-SUAPCNPQ`), roda `npm run build`, `npm test` e
+  (`scraper-SUAPPos` e `scraper-SUAPCNPQ`) e o coletor da titulação, que vive
+  neste repositório (`scripts/coletar-titulacao.js`, §2.7), roda `npm run build`, `npm test` e
   `npm run validate` e, se o `data.json` mudou, faz commit e push.
 - **Agendamento**: `systemd/coleta-suap.timer` verifica todo dia às 08:00. Cada
   fonte é coletada quando o arquivo mais novo dela em `dados/` tem 30 dias ou
@@ -118,6 +120,8 @@ grupos do DGP:
   acumulada e deduplica.
 - **Pós-graduação**: snapshot completo das três modalidades. O CSV só entra em
   `dados/` se tiver pelo menos 90% dos alunos já publicados.
+- **Titulação**: fotografia completa do cadastro. O JSON só entra em `dados/`
+  se tiver pelo menos 90% dos servidores já publicados (o coletor confere).
 - **Guardas**: sai sem erro com o SUAP fora de alcance; para se o `data.json`
   tiver alteração local ou se houver commit local fora do remoto.
 - **Grupos**: o build preserva os grupos do `data.json` quando o CSV do DGP em
@@ -587,6 +591,89 @@ estrutura, antes e depois:
 | JAG | 1 | 0 |
 | sem campus | 7 | 3 |
 | **soma** | **190** | **161** |
+
+### 2.7 SUAP — Titulação dos Servidores
+
+#### Origem
+
+Pedido da PRPGI de 10/12/2026: a qualificação do corpo docente e dos técnicos
+administrativos (quantos doutores, mestres, especialistas). O levantamento
+começou como projeto à parte (`servicos-tecnologicos/PRPGI/docentes-titulacao`,
+lista nominal com link do Lattes para a PRPGI) e a mesma lógica de coleta passou
+para este repositório, para a aba **Titulação**.
+
+#### Coleta — `scripts/coletar-titulacao.js`
+
+Duas fontes, as duas só de leitura, pelo comando `suap`:
+
+1. **API `v2/rh/servidores/`** — servidores com vínculo: categoria, cargo,
+   campus, link do Lattes. Não traz a titulação.
+2. **Lista de servidores do admin** (`admin/rh/servidor/`), filtrada por
+   categoria (`docente`, `tecnico_administrativo`) e por titulação
+   (`?titulacao__id__exact=<código>`). A tela não mostra esse filtro, mas o
+   endereço aceita. Os 38 códigos vêm do select da tela
+   `cnpq/busca_por_titulacao/` e estão em `scripts/titulacao-suap.js`.
+
+O cruzamento é pela matrícula SIAPE. Entram os servidores das duas categorias
+sem data de fim de serviço; aposentados ficam de fora. Cerca de 250 requisições
+(o SUAP limita a 1000 por dia). As respostas ficam em
+`dados/scraper-SUAPTitulacao/cache/<data>/`; uma segunda rodada no mesmo dia
+não repete requisições.
+
+Saída: `dados/scraper-SUAPTitulacao/servidores_titulacao_<AAAA-MM-DD>.json`,
+uma linha por servidor com matrícula, categoria, campus, cargo, código da
+titulação e se há link do Lattes. Sem nome e sem e-mail. Fica em `dados/`.
+
+#### Regras de contagem (`scripts/titulacao-suap.js`)
+
+- A titulação é a do cadastro do SIAPE mostrado no SUAP.
+- O RSC muda a retribuição, não o título: Mestre+RSC-III → Mestrado,
+  Pós-graduação+RSC-II → Especialização, Graduação+RSC-I → Graduação.
+- Pós-doutorado → Doutorado.
+- Aperfeiçoamento e especialização de nível médio → Ensino médio ou técnico.
+- **Outra**: registro do SIAPE que não é nível de escolaridade (cursos de
+  qualificação de 180 h e outros). **Sem registro no SUAP**: servidor ativo sem
+  titulação — 47,7% dos substitutos em 10/12/2026.
+- Vínculo pelo cargo: `SUBSTITUTO` → Substituto, `VISITANTE` → Visitante, o
+  resto → Efetivo.
+- Campus: `normalizeCampusCode` (FSA→FS, PAF→PA, PSG→PS, VDC→VC). A Reitoria
+  fica como `REI`, unidade própria — somá-la a Salvador poria 206 técnicos
+  administrativos da Reitoria no campus. Código fora de `CODIGOS_VALIDOS` sai
+  sem `campus` e entra só no total do IFBA.
+
+#### Build e `data.json`
+
+`npm run build` lê o JSON mais novo da pasta (`selecionarTitulacaoJson`) e
+grava em `titulacao` só contagens:
+
+```json
+{ "categoria": "Docente", "vinculo": "Efetivo", "titulacao": "Doutorado",
+  "campus": "SSA", "servidores": 206, "comLattes": 204 }
+```
+
+A data da coleta vai para `meta.titulacaoColetadaEm`. Sem coleta em `dados/`
+(máquina nova), o build preserva o array publicado (`preservarTitulacao`).
+
+#### Volume e conferência (10/12/2026)
+
+2.396 docentes (1.811 efetivos, 585 substitutos) e 1.166 técnicos
+administrativos, em 311 grupos. Os números da aba coincidem com o Quadro 1
+enviado à PRPGI: 673 doutores (28,1%), 971 mestres (40,5%).
+
+#### Frequência de atualização
+
+Mensal, pela coleta automática (§2.1.1, fonte `titulacao`). Manual:
+
+```bash
+node scripts/coletar-titulacao.js && npm run build
+```
+
+#### Lançamento
+
+A aba entra no site em 23/12/2026 às 18h. Até lá, o botão, o painel e os
+trechos da metodologia têm `hidden` no `index.html`, e `liberarAbaTitulacao()`
+(`src/titulacao.js`) os mostra só depois da data. Em `localhost` a aba aparece
+sempre. O `data.json` já traz o array antes da data, mas são só contagens.
 
 ---
 

@@ -82,7 +82,7 @@ describe('abas', () => {
   });
 
   test('todo botão de aba tem role, aria-selected, aria-controls e id', () => {
-    expect(botoes.length).toBe(8);
+    expect(botoes.length).toBe(9);
     botoes.forEach(b => {
       expect(b).toMatch(/role="tab"/);
       expect(b).toMatch(/aria-selected="(true|false)"/);
@@ -98,7 +98,7 @@ describe('abas', () => {
   });
 
   test('todo painel é um tabpanel ligado à sua aba', () => {
-    expect(paineis.length).toBe(8);
+    expect(paineis.length).toBe(9);
     paineis.forEach(p => {
       expect(p).toMatch(/role="tabpanel"/);
       expect(p).toMatch(/aria-labelledby="aba-[\w-]+"/);

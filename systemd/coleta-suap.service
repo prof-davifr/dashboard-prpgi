@@ -1,5 +1,5 @@
 [Unit]
-Description=Atualiza pós-graduação e produção Lattes (SUAP) no dashboard
+Description=Atualiza pós-graduação, produção Lattes e titulação (SUAP) no dashboard
 Documentation=file://%h/projetos/repos-independentes/dashboard-prpgi/docs/proveniencia-dados.md
 After=network-online.target
 Wants=network-online.target

@@ -16,6 +16,7 @@ function aplicarDados(data) {
   STATE.raw.grupos = data.grupos || [];
   STATE.raw.posgraduacao = data.posgraduacao || [];
   STATE.raw.ic = data.ic || [];
+  STATE.raw.titulacao = data.titulacao || [];
 
   // Set period labels from metadata
   if (data.meta) {
@@ -121,6 +122,20 @@ async function initDashboard() {
         if (elem) elem.addEventListener('change', processData);
       });
     
+    // A aba Titulação só aparece depois da data de lançamento (src/titulacao.js).
+    liberarAbaTitulacao();
+    // Trocar a categoria muda os vínculos possíveis; o seletor é refeito antes
+    // de filtrar, para não ficar um "Substituto" sem sentido nos técnicos.
+    if ($('titulacao-categoria-filter')) {
+      $('titulacao-categoria-filter').addEventListener('change', () => {
+        popularVinculosTitulacao();
+        processData();
+      });
+    }
+    if ($('titulacao-vinculo-filter')) {
+      $('titulacao-vinculo-filter').addEventListener('change', processData);
+    }
+
     // Update filter visibility based on active tab
     updateFilterVisibility();
     

@@ -7,12 +7,14 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
-const { validate } = require('./validate-data');
+const { validate, CODIGOS_VALIDOS } = require('./validate-data');
 const { canonizarCurso } = require('./programas-pos');
+const { agregarTitulacao } = require('./titulacao-suap');
 
 const DADOS_DIR = path.join(__dirname, '..', 'dados');
 const OUTPUT_FILE = path.join(__dirname, '..', 'data.json');
 const OUTPUT_GROUPS = path.join(__dirname, '..', 'data-groups.json');
+const PASTA_TITULACAO = path.join(DADOS_DIR, 'scraper-SUAPTitulacao');
 
 // Normalize non-standard campus codes that appear in filenames or raw data
 const CAMPUS_CODE_FIX = {
@@ -176,7 +178,8 @@ const SOURCE_LABELS = {
   'scraper-SUAPCNPQ': 'SUAP CNPq (Lattes)',
   'scraper-DGP': 'DGP',
   'scraper-SUAPPos': 'SUAP Pós-Graduação',
-  'ic': 'IC (Iniciação Científica)'
+  'ic': 'IC (Iniciação Científica)',
+  'scraper-SUAPTitulacao': 'SUAP (titulação dos servidores)'
 };
 
 // A aba `inovacao` NÃO está aqui de propósito: a fonte dela é o INPI, não o
@@ -636,6 +639,53 @@ function preservarGrupos(result, anterior) {
   return true;
 }
 
+// ─── Titulação dos servidores ────────────────────────────────────────────────
+//
+// Fonte: scripts/coletar-titulacao.js, que grava um JSON por coleta em
+// dados/scraper-SUAPTitulacao/. O nome traz a data (servidores_titulacao_
+// AAAA-MM-DD.json), então a ordem alfabética é a cronológica e o mais novo vence.
+// O JSON tem matrícula; o data.json recebe só contagens por categoria, vínculo,
+// titulação e campus (agregarTitulacao).
+
+function selecionarTitulacaoJson(pasta = PASTA_TITULACAO) {
+  if (!fs.existsSync(pasta)) return null;
+  const arquivos = fs.readdirSync(pasta)
+    .filter(f => /^servidores_titulacao_\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .sort();
+  return arquivos.length ? path.join(pasta, arquivos[arquivos.length - 1]) : null;
+}
+
+function processarTitulacao(arquivo) {
+  const { coletadoEm, servidores } = JSON.parse(fs.readFileSync(arquivo, 'utf-8'));
+  return {
+    coletadoEm,
+    titulacao: agregarTitulacao(servidores || [], normalizeCampusCode, CODIGOS_VALIDOS)
+  };
+}
+
+/**
+ * Mantém a titulação do data.json anterior quando dados/ não tem a coleta —
+ * numa máquina nova, por exemplo. Sem isto o build esvaziaria a aba, e
+ * validate() recusa dataset vazio.
+ *
+ * @returns {boolean} true quando havia o que preservar.
+ */
+function preservarTitulacao(result, anterior) {
+  const CHAVE = 'scraper-SUAPTitulacao';
+  if (result.titulacao.length > 0) return false;
+  if (!anterior || !Array.isArray(anterior.titulacao) || anterior.titulacao.length === 0) return false;
+
+  result.titulacao = anterior.titulacao;
+  const metaAnterior = anterior.meta || {};
+  if (metaAnterior.titulacaoColetadaEm) result.meta.titulacaoColetadaEm = metaAnterior.titulacaoColetadaEm;
+  for (const campo of ['sourceFiles', 'sourceDates']) {
+    if (metaAnterior[campo] && metaAnterior[campo][CHAVE]) {
+      result.meta[campo][CHAVE] = metaAnterior[campo][CHAVE];
+    }
+  }
+  return true;
+}
+
 function main() {
   console.log(' Scanning dados/ for .xlsx and .csv files recursively...');
 
@@ -766,7 +816,8 @@ function main() {
     andamento: [],
     grupos: [],
     posgraduacao: [],
-    ic: []
+    ic: [],
+    titulacao: []
   };
 
   // Process XLS files
@@ -1095,6 +1146,15 @@ function main() {
     }
   }
 
+  const arquivoTitulacao = selecionarTitulacaoJson();
+  if (arquivoTitulacao) {
+    const { coletadoEm, titulacao } = processarTitulacao(arquivoTitulacao);
+    registerSourceFile(result.meta, arquivoTitulacao, path.basename(arquivoTitulacao));
+    result.titulacao = titulacao;
+    result.meta.titulacaoColetadaEm = coletadoEm;
+    console.log(`   Using titulação source: ${path.basename(arquivoTitulacao)}`);
+  }
+
   result.meta.campuses.sort();
 
   // A aba Inovação não vem de dados/: ela vem do INPI, por
@@ -1119,6 +1179,9 @@ function main() {
       }
       if (preservarGrupos(result, anterior)) {
         console.log(`   Grupos preservados do data.json anterior (${anterior.grupos.length}): o CSV do DGP em dados/ é mais antigo.`);
+      }
+      if (preservarTitulacao(result, anterior)) {
+        console.log('   Titulação preservada do data.json anterior: dados/scraper-SUAPTitulacao/ não tem coleta.');
       }
     } catch (e) {
       console.warn(`   Não consegui ler o data.json anterior: ${e.message}`);
@@ -1148,6 +1211,7 @@ function main() {
   console.log(`   ${result.concluidas.length} concludas, ${result.andamento.length} andamento, ${result.grupos.length} grupos`);
   console.log(`   ${result.posgraduacao.length} ps-graduao`);
   console.log(`   ${result.ic.length} IC (Iniciao Cientfica)`);
+  console.log(`   ${result.titulacao.reduce((s, r) => s + r.servidores, 0)} servidores na titulação (${result.titulacao.length} grupos)`);
   console.log(`   Period: ${result.meta.minYear}-${result.meta.maxYear}`);
   console.log(`   Updated at (UTC): ${result.meta.generatedAt}`);
   console.log(`   Campuses: ${result.meta.campuses.join(', ')}`);
@@ -1314,6 +1378,9 @@ module.exports = {
   parseCSV,
   preservarInovacao,
   preservarGrupos,
+  preservarTitulacao,
+  selecionarTitulacaoJson,
+  processarTitulacao,
   pseudonymize,
   shortHash,
   loadOrCreateSalt,

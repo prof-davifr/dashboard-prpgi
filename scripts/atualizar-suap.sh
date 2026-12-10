@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 #
-# Atualiza as abas que dependem do SUAP: Pós-Graduação (scraper-SUAPPos) e
+# Atualiza as abas que dependem do SUAP: Pós-Graduação (scraper-SUAPPos),
 # Produção Científica, Produção Técnica e Orientações (scraper-SUAPCNPQ, o
-# Lattes declarado no SUAP).
+# Lattes declarado no SUAP) e Titulação (scripts/coletar-titulacao.js, neste
+# repositório).
 #
 # O SUAP exige login institucional, e o runner público do GitHub não o alcança.
 # Por isso a coleta roda na máquina do assessor, como as do INPI e da lista do
@@ -14,6 +15,8 @@
 #     dela em dados/. Uma coleta que falha não avança a data e é repetida;
 #   - a pós só entra em dados/ se o CSV novo tiver pelo menos 90% dos alunos
 #     publicados. Uma exportação pela metade não esvazia a aba;
+#   - a titulação só entra em dados/ se trouxer pelo menos 90% dos servidores
+#     publicados (o próprio coletor confere);
 #   - o Lattes é incremental (ano anterior e ano corrente). O coletor mescla com
 #     a base acumulada e deduplica, então um campus que falha só fica sem
 #     atualização;
@@ -27,8 +30,8 @@
 #
 # Uso:
 #   ./scripts/atualizar-suap.sh                 # cadência normal
-#   MAX_IDADE_DIAS=0 ./scripts/atualizar-suap.sh  # força as duas coletas agora
-#   FONTES=pos ./scripts/atualizar-suap.sh      # só a pós (ou FONTES=lattes)
+#   MAX_IDADE_DIAS=0 ./scripts/atualizar-suap.sh  # força as três coletas agora
+#   FONTES=pos ./scripts/atualizar-suap.sh      # só a pós (ou lattes, ou titulacao)
 #   PUBLICAR=0 ./scripts/atualizar-suap.sh      # coleta e build, sem commit
 #
 # Agendamento: veja systemd/ neste repositório.
@@ -40,7 +43,7 @@ REPOS="$(dirname "$ROOT")"
 POS_DIR="${POS_DIR:-$REPOS/scraper-SUAPPos}"
 LATTES_DIR="${LATTES_DIR:-$REPOS/scraper-SUAPCNPQ}"
 MAX_IDADE_DIAS="${MAX_IDADE_DIAS:-30}"
-FONTES="${FONTES:-pos lattes}"
+FONTES="${FONTES:-pos lattes titulacao}"
 PUBLICAR="${PUBLICAR:-1}"
 PISO_POS_PCT="${PISO_POS_PCT:-90}"
 
@@ -101,6 +104,13 @@ coletar_pos() {
 
   cp -p "$novo" "$ROOT/dados/scraper-SUAPPos/"
   log "Pós-graduação: $n alunos ($publicados publicados). $(basename "$novo") copiado para dados/."
+}
+
+# Cerca de 250 requisições ao SUAP pelo comando `suap`, que fica em
+# ~/.local/bin — fora do PATH do serviço do systemd.
+coletar_titulacao() {
+  log "Titulação: lendo servidores e titulações no SUAP…"
+  PATH="$HOME/.local/bin:$PATH" node "$ROOT/scripts/coletar-titulacao.js"
 }
 
 coletar_lattes() {
@@ -166,7 +176,8 @@ for fonte in $FONTES; do
   case "$fonte" in
     pos)    idade="$(idade_dias "$ROOT/dados/scraper-SUAPPos" 'alunos_pos_*.csv')" ;;
     lattes) idade="$(idade_dias "$ROOT/dados/scraper-SUAPCNPQ" '*.xlsx')" ;;
-    *) echo "ERRO: fonte desconhecida '$fonte' (use pos e/ou lattes)" >&2; exit 1 ;;
+    titulacao) idade="$(idade_dias "$ROOT/dados/scraper-SUAPTitulacao" 'servidores_titulacao_*.json')" ;;
+    *) echo "ERRO: fonte desconhecida '$fonte' (use pos, lattes e/ou titulacao)" >&2; exit 1 ;;
   esac
   if (( idade >= MAX_IDADE_DIAS )); then
     log "$fonte: coleta mais nova há $idade dia(s). Vou coletar."
@@ -206,7 +217,7 @@ done
 
 # ── 5. Build e publicação do que deu certo ───────────────────────────────────
 if (( ${#ok[@]} > 0 )); then
-  declare -A NOME=([pos]="pós-graduação" [lattes]="produção Lattes")
+  declare -A NOME=([pos]="pós-graduação" [lattes]="produção Lattes" [titulacao]="titulação dos servidores")
   partes=(); for fonte in "${ok[@]}"; do partes+=("${NOME[$fonte]}"); done
   descricao="$(printf '%s e ' "${partes[@]}")"; descricao="${descricao% e }"
   publicar "dados: atualiza $descricao (SUAP) ($(date +%F))"

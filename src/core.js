@@ -17,7 +17,8 @@ const STATE = {
     andamento: [],
     grupos: [],
     posgraduacao: [],
-    ic: []
+    ic: [],
+    titulacao: []
   },
   filtered: {},
   meta: null,
@@ -67,6 +68,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     const switchingToPosGraduacao = e.target.dataset.target === 'tab-posgraduacao';
     const switchingFromPosGraduacao = previousActiveTab && previousActiveTab.dataset.target === 'tab-posgraduacao';
     const switchingToPesquisadores = e.target.dataset.target === 'tab-pesquisadores';
+    const switchingToTitulacao = e.target.dataset.target === 'tab-titulacao';
 
     document.querySelectorAll('.tab-btn').forEach(b => {
       b.classList.remove('active');
@@ -109,6 +111,10 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     if (switchingToPesquisadores) {
       renderChartsPesquisadores();
     }
+
+    if (switchingToTitulacao) {
+      renderChartsTitulacao();
+    }
   });
   
   // Re-render IC charts when IC tab becomes active
@@ -128,7 +134,8 @@ document.querySelector('.tabs') && document.querySelector('.tabs').addEventListe
   const teclas = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
   if (!teclas.includes(e.key)) return;
 
-  const abas = [...document.querySelectorAll('.tab-btn')];
+  // Aba com `hidden` (antes do lançamento) não entra na navegação.
+  const abas = [...document.querySelectorAll('.tab-btn')].filter(b => !b.hidden);
   if (abas.length === 0) return;
   const atual = abas.indexOf(document.activeElement);
   if (atual === -1) return;
@@ -233,15 +240,24 @@ function updateFilterVisibility() {
   // Na pós-graduação não há coautoria nem servidor: "Desduplicar" e "p/ Servidor"
   // não se aplicam. O filtro de período, sim — ele recorta o ano de ingresso.
   const isPosGraduacaoTab = activeTab.dataset.target === 'tab-posgraduacao';
+  // Na titulação também não, e nem o período: a coleta é uma fotografia do
+  // cadastro, sem ano. Só o campus vale.
+  const isTitulacaoTab = activeTab.dataset.target === 'tab-titulacao';
+  const semServidor = isPosGraduacaoTab || isTitulacaoTab;
 
   const uniqueToggle = $('unique-toggle');
   if (uniqueToggle) {
-    uniqueToggle.parentElement.style.display = isPosGraduacaoTab ? 'none' : 'flex';
+    uniqueToggle.parentElement.style.display = semServidor ? 'none' : 'flex';
   }
 
   const relativeToggle = $('relative-metrics-toggle');
   if (relativeToggle) {
-    relativeToggle.parentElement.style.display = isPosGraduacaoTab ? 'none' : 'flex';
+    relativeToggle.parentElement.style.display = semServidor ? 'none' : 'flex';
+  }
+
+  const periodo = $('period-filter');
+  if (periodo) {
+    periodo.style.display = isTitulacaoTab ? 'none' : '';
   }
 }
 

@@ -5,6 +5,28 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 
 ---
 
+## 🟢 Aba Titulação dos servidores (dez/2026)
+
+- [x] **Coleta da titulação no próprio painel (10/12/2026).** A lógica do
+      projeto `servicos-tecnologicos/PRPGI/docentes-titulacao` (pedido da PRPGI
+      de 10/12) passou para `scripts/coletar-titulacao.js` +
+      `scripts/titulacao-suap.js`. O build agrega em `titulacao` do `data.json`
+      (só contagens). Coleta de 10/12: 2.396 docentes (28,1% doutores) e 1.166
+      técnicos administrativos — iguais ao Quadro 1 enviado à PRPGI.
+- [x] **Fonte `titulacao` na coleta mensal** (`scripts/atualizar-suap.sh`).
+- [x] **Aba "Titulação"** (`src/titulacao.js`): seis KPIs, servidores por
+      titulação e vínculo, titulação por campus (% do quadro), mapa de doutores,
+      tabela e exportação Excel. Seletores de categoria e vínculo; campus da
+      barra global; sem período.
+- [ ] **Lançamento em 23/12/2026 às 18h.** A aba já fica oculta no site até lá
+      (`TITULACAO_LANCAMENTO`). Falta o push dos commits. Depois do lançamento,
+      tirar a trava (`liberarAbaTitulacao`, `data-lancamento`, testes).
+- [ ] **Conferir a primeira coleta mensal automática da titulação** (por volta
+      de 09/01/2027): o comando `suap` precisa alcançar a credencial do cofre
+      dentro do serviço do systemd.
+
+---
+
 ## 🟣 Remodelagem da aba Pós-Graduação (set/2026)
 
 ### Etapa 1 — congelamento (feito)

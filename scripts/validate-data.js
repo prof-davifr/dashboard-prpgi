@@ -13,7 +13,7 @@ const DATA_PATH = path.join(RAIZ, 'data.json');
 
 const ARRAYS = [
   'bibliografica', 'tecnica', 'inovacao', 'concluidas',
-  'andamento', 'grupos', 'posgraduacao', 'ic'
+  'andamento', 'grupos', 'posgraduacao', 'ic', 'titulacao'
 ];
 
 // IFBA (sede), REI (Reitoria) e PO são códigos legados vindos de XLSX vazios.

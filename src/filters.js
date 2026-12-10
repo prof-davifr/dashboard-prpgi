@@ -117,7 +117,15 @@ function processData() {
     andamento: filterUnique(filterPeriodAndCampus(STATE.raw.andamento)),
     grupos: filterGroupsCampus(STATE.raw.grupos),
     posgraduacao: filterPosGraduacao(STATE.raw.posgraduacao),
-    ic: filterPeriodAndCampus(STATE.raw.ic)
+    ic: filterPeriodAndCampus(STATE.raw.ic),
+    // Sem ano: filterPeriodAndCampus só aplica o campus. Os dois seletores da
+    // aba valem mesmo com ela fechada, como os da pós não valem: não há o que
+    // reiniciar, porque nenhuma outra aba lê este array.
+    titulacao: filtrarTitulacao(
+      filterPeriodAndCampus(STATE.raw.titulacao || []),
+      $('titulacao-categoria-filter') ? $('titulacao-categoria-filter').value : 'Docente',
+      $('titulacao-vinculo-filter') ? $('titulacao-vinculo-filter').value : 'all'
+    )
   };
 
 // Main initialization
@@ -140,6 +148,7 @@ function processData() {
   // e o mapa Leaflet precisa existir antes do primeiro clique. core.js chama
   // invalidateSize() na troca de aba, como faz para os outros mapas.
   renderChartsPosGraduacao();
+  renderChartsTitulacao();
 
   // Render tables
   renderTables();
