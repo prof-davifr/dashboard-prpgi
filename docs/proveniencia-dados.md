@@ -600,7 +600,7 @@ Pedido da PRPGI de 10/12/2026: a qualificação do corpo docente e dos técnicos
 administrativos (quantos doutores, mestres, especialistas). O levantamento
 começou como projeto à parte (`servicos-tecnologicos/PRPGI/docentes-titulacao`,
 lista nominal com link do Lattes para a PRPGI) e a mesma lógica de coleta passou
-para este repositório, para a aba **Titulação**.
+para este repositório, para a aba **Qualificação** (nome interno `titulacao`).
 
 #### Coleta — `scripts/coletar-titulacao.js`
 
@@ -670,10 +670,13 @@ node scripts/coletar-titulacao.js && npm run build
 
 #### Lançamento
 
-A aba entra no site em 23/12/2026 às 18h. Até lá, o botão, o painel e os
-trechos da metodologia têm `hidden` no `index.html`, e `liberarAbaTitulacao()`
-(`src/titulacao.js`) os mostra só depois da data. Em `localhost` a aba aparece
-sempre. O `data.json` já traz o array antes da data, mas são só contagens.
+A aba entra no site em 2027, numa data ainda não marcada: o lançamento de
+23/12/2026 foi adiado, e a aba mudou de nome, de Titulação para Qualificação.
+Até a data, o botão, o painel e os trechos da metodologia têm `hidden` no
+`index.html`, e `liberarAbaTitulacao()` (`src/titulacao.js`) os mostra só depois
+dela. Com `TITULACAO_LANCAMENTO = null`, a aba fica oculta no site. Em
+`localhost` a aba aparece sempre. O `data.json` já traz o array antes da data,
+mas são só contagens.
 
 ---
 

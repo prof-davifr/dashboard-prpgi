@@ -1,4 +1,4 @@
-// titulacao.js — aba Titulação: qualificação dos docentes e dos técnicos
+// titulacao.js — aba Qualificação: titulação dos docentes e dos técnicos
 // administrativos do IFBA.
 //
 // Fonte: o array `titulacao` do data.json, que o build agrega da coleta do SUAP
@@ -12,14 +12,17 @@
 
 // ─── Lançamento ──────────────────────────────────────────────────────────────
 //
-// A aba entra no site em 23/12/2026, às 18h (Brasília). Até lá, o botão, o
-// painel e o trecho da metodologia ficam com `hidden`; o data.json já pode
-// trazer os dados, que são só contagens. Em localhost a aba aparece sempre,
-// para a conferência antes do lançamento. Passada a data, este bloco pode sair.
-const TITULACAO_LANCAMENTO = '2026-12-23T18:00:00-03:00';
+// A aba entra no site em 2027, numa data ainda não marcada (o lançamento de
+// 23/12/2026 foi adiado). Enquanto TITULACAO_LANCAMENTO for null, o botão, o
+// painel e o trecho da metodologia ficam com `hidden` no site; o data.json já
+// traz os dados, que são só contagens. Em localhost a aba aparece sempre, para
+// conferência. Para lançar, ponha aqui a data e a hora, no formato
+// '2027-MM-DDTHH:MM:00-03:00'. Passada a data, este bloco pode sair.
+const TITULACAO_LANCAMENTO = null;
 
 function titulacaoLiberada(agora = Date.now(), host = (typeof location !== 'undefined' ? location.hostname : '')) {
   if (host === 'localhost' || host === '127.0.0.1') return true;
+  if (!TITULACAO_LANCAMENTO) return false;
   return agora >= Date.parse(TITULACAO_LANCAMENTO);
 }
 
@@ -326,7 +329,7 @@ function abasTitulacao(data, filtrosGlobais, filtrosLocais, coletadoEm) {
   const { n, pct } = resumoTitulacao(data);
   // O período não vale aqui: a capa só leva o campus da barra global.
   const campus = (filtrosGlobais || []).filter(([rotulo]) => rotulo === 'Campus');
-  const capa = abaDeCapa('Filtros', 'Titulação dos servidores — Relatório do painel PRPGI', [
+  const capa = abaDeCapa('Filtros', 'Qualificação dos servidores — Relatório do painel PRPGI', [
     ['Exportado em', formatDateTimePtBr(new Date().toISOString())],
     ['Cadastro do SUAP em', coletadoEm ? coletadoEm.split('-').reverse().join('/') : 'não disponível'],
     [null],
@@ -380,7 +383,7 @@ function exportarTitulacao() {
     showToast('Nenhum servidor no recorte atual. Ajuste os filtros e exporte de novo.');
     return;
   }
-  baixarPastaExcel('Titulacao_IFBA', abasTitulacao(
+  baixarPastaExcel('Qualificacao_IFBA', abasTitulacao(
     data,
     resumoDosFiltrosGlobais(),
     filtrosLocaisTitulacao(),

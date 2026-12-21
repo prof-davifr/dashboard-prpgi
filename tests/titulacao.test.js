@@ -1,4 +1,4 @@
-// Aba Titulação: regras de contagem (scripts/titulacao-suap.js), cruzamento da
+// Aba Qualificação (nome interno titulacao): regras de contagem (scripts/titulacao-suap.js), cruzamento da
 // coleta (scripts/coletar-titulacao.js), seleção no build, contas da tela e
 // trava de lançamento (src/titulacao.js), e a guarda do data.json publicado.
 
@@ -211,10 +211,12 @@ describe('lançamento', () => {
   const ctx = loadDashboard(createBrowserContext());
   const antes = Date.parse('2026-12-23T17:59:59-03:00');
   const depois = Date.parse('2026-12-23T18:00:00-03:00');
+  const anoQueVem = Date.parse('2027-12-31T23:59:59-03:00');
 
-  test('o site só mostra a aba a partir de 23/12/2026 às 18h', () => {
+  test('sem data marcada, o site não mostra a aba (lançamento adiado para 2027)', () => {
     expect(ctx.titulacaoLiberada(antes, 'prof-davifr.github.io')).toBe(false);
-    expect(ctx.titulacaoLiberada(depois, 'prof-davifr.github.io')).toBe(true);
+    expect(ctx.titulacaoLiberada(depois, 'prof-davifr.github.io')).toBe(false);
+    expect(ctx.titulacaoLiberada(anoQueVem, 'prof-davifr.github.io')).toBe(false);
   });
 
   test('em localhost aparece sempre, para conferência', () => {
@@ -227,5 +229,10 @@ describe('lançamento', () => {
     const marcados = [...html.matchAll(/<[^>]*data-lancamento="titulacao"[^>]*>/g)].map(m => m[0]);
     expect(marcados.length).toBe(4); // botão, painel, fonte e seção da metodologia
     marcados.forEach(t => expect(t).toMatch(/\shidden[\s>]/));
+  });
+
+  test('o botão da aba se chama Qualificação', () => {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf-8');
+    expect(html).toMatch(/id="aba-titulacao"[^>]*>Qualificação<\/button>/);
   });
 });

@@ -5,7 +5,7 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 
 ---
 
-## 🟢 Aba Titulação dos servidores (dez/2026)
+## 🟢 Aba Qualificação dos servidores (dez/2026)
 
 - [x] **Coleta da titulação no próprio painel (10/12/2026).** A lógica do
       projeto `servicos-tecnologicos/PRPGI/docentes-titulacao` (pedido da PRPGI
@@ -18,9 +18,13 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
       titulação e vínculo, titulação por campus (% do quadro), mapa de doutores,
       tabela e exportação Excel. Seletores de categoria e vínculo; campus da
       barra global; sem período.
-- [ ] **Lançamento em 23/12/2026 às 18h.** A aba já fica oculta no site até lá
-      (`TITULACAO_LANCAMENTO`). Falta o push dos commits. Depois do lançamento,
-      tirar a trava (`liberarAbaTitulacao`, `data-lancamento`, testes).
+- [x] **Nome da aba: Qualificação (21/12/2026).** Os gráficos mantêm
+      "Titulação", que é o atributo contado. O nome interno segue `titulacao`.
+- [ ] **Lançamento em 2027, data a definir** (adiado de 23/12/2026). A aba
+      fica oculta no site enquanto `TITULACAO_LANCAMENTO` for `null`. Para
+      lançar, pôr a data em `src/titulacao.js` e no teste. Depois do
+      lançamento, tirar a trava (`liberarAbaTitulacao`, `data-lancamento`,
+      testes).
 - [ ] **Conferir a primeira coleta mensal automática da titulação** (por volta
       de 09/01/2027): o comando `suap` precisa alcançar a credencial do cofre
       dentro do serviço do systemd.

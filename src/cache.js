@@ -122,7 +122,7 @@ async function initDashboard() {
         if (elem) elem.addEventListener('change', processData);
       });
     
-    // A aba Titulação só aparece depois da data de lançamento (src/titulacao.js).
+    // A aba Qualificação só aparece depois da data de lançamento (src/titulacao.js).
     liberarAbaTitulacao();
     // Trocar a categoria muda os vínculos possíveis; o seletor é refeito antes
     // de filtrar, para não ficar um "Substituto" sem sentido nos técnicos.
