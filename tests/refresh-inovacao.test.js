@@ -197,9 +197,17 @@ describe('converter', () => {
     expect(inovacao).toEqual([{ Ano: '2026', Tipo: 'Marca', dedupKey: '942841395', campus: 'SAM' }]);
   });
 
-  test('nível 0: lerEstruturaNit cobre todos os números do inovacao publicado', () => {
+  test('nível 0: lerEstruturaNit cobre os ativos publicados até a planilha do NIT', () => {
     const estrutura = lerEstruturaNit();
-    const publicados = new Set(require('../data.json').inovacao.map((r) => r.dedupKey));
+    // A planilha é uma foto: o ativo depositado depois dela ainda não tem
+    // estrutura e segue pela cascata. O data.json só guarda o ano, então o
+    // ano da planilha fica de fora da cobrança.
+    const { planilhaModificadaEm } = require('../nit-estrutura.json');
+    const anoDaPlanilha = Number(planilhaModificadaEm.slice(0, 4));
+    const publicados = new Set(require('../data.json').inovacao
+      .filter((r) => Number(r.Ano) < anoDaPlanilha)
+      .map((r) => r.dedupKey));
+    expect(publicados.size).toBeGreaterThan(100);
     const cobertos = [...publicados].filter((k) => estrutura[k]);
     // Três marcas trazem situação, não campus, na coluna de estrutura.
     expect(cobertos.length).toBeGreaterThanOrEqual(publicados.size - 3);
