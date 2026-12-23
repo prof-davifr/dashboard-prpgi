@@ -1,11 +1,11 @@
 {
  "_leia_me": "Gerado por scripts/refresh-inovacao.js. Liga o número INPI ao servidor e ao campus, para que o GitHub Actions atribua campus sem os arquivos brutos de dados/, que são gitignored.",
- "geradoEm": "2026-09-28T10:58:50.716Z",
+ "geradoEm": "2026-12-22T13:07:13.070Z",
  "vinculos": {
   "117812": [
    {
     "Servidor": "3303591",
-    "campus": "SSA"
+    "campus": "REI"
    }
   ],
   "133456": [
@@ -36,7 +36,7 @@
   ],
   "90027523": [
    {
-    "campus": ""
+    "campus": "SSA"
    }
   ],
   "819210110": [
@@ -56,7 +56,7 @@
   ],
   "942841395": [
    {
-    "campus": ""
+    "campus": "LF"
    }
   ],
   "1020240100972": [
@@ -80,13 +80,13 @@
   "1020200155067": [
    {
     "Servidor": "1929527",
-    "campus": "IRE"
+    "campus": "SSA"
    }
   ],
   "1020200139959": [
    {
     "Servidor": "1189954",
-    "campus": "CAM"
+    "campus": "SSA"
    },
    {
     "Servidor": "1194508",
@@ -96,11 +96,11 @@
   "2020190141129": [
    {
     "Servidor": "1098511",
-    "campus": "LF"
+    "campus": "SSA"
    },
    {
     "Servidor": "1189954",
-    "campus": "CAM"
+    "campus": "SSA"
    },
    {
     "Servidor": "268627",
@@ -116,13 +116,13 @@
   "1020160124727": [
    {
     "Servidor": "282497",
-    "campus": "LF"
+    "campus": "SSA"
    }
   ],
   "1020150331754": [
    {
     "Servidor": "1881227",
-    "campus": "BRU"
+    "campus": "SF"
    }
   ],
   "1020150262019": [
@@ -200,11 +200,11 @@
   "08057230": [
    {
     "Servidor": "1098511",
-    "campus": "LF"
+    "campus": "SSA"
    },
    {
     "Servidor": "1189954",
-    "campus": "CAM"
+    "campus": "SSA"
    }
   ],
   "5120260065976": [
@@ -228,7 +228,7 @@
   "5120260057418": [
    {
     "Servidor": "1966100",
-    "campus": "IRE"
+    "campus": "VC"
    }
   ],
   "5120260049610": [
@@ -268,7 +268,7 @@
    },
    {
     "Servidor": "2148475",
-    "campus": "BAR"
+    "campus": "CAM"
    },
    {
     "Servidor": "2023444",
@@ -314,19 +314,19 @@
    },
    {
     "Servidor": "2129026",
-    "campus": "LF"
+    "campus": "VAL"
    },
    {
     "Servidor": "2785081",
-    "campus": "SSA"
+    "campus": "VAL"
    },
    {
     "Servidor": "2221655",
-    "campus": "FS"
+    "campus": "VAL"
    },
    {
     "Servidor": "3272198",
-    "campus": "BAR"
+    "campus": "VAL"
    }
   ],
   "5120250070012": [
@@ -336,19 +336,19 @@
    },
    {
     "Servidor": "2129026",
-    "campus": "LF"
+    "campus": "VAL"
    },
    {
     "Servidor": "2785081",
-    "campus": "SSA"
+    "campus": "VAL"
    },
    {
     "Servidor": "2221655",
-    "campus": "FS"
+    "campus": "VAL"
    },
    {
     "Servidor": "3272198",
-    "campus": "BAR"
+    "campus": "VAL"
    }
   ],
   "5120250066490": [
@@ -358,15 +358,15 @@
    },
    {
     "Servidor": "2129026",
-    "campus": "LF"
+    "campus": "VAL"
    },
    {
     "Servidor": "2221655",
-    "campus": "FS"
+    "campus": "VAL"
    },
    {
     "Servidor": "3272198",
-    "campus": "BAR"
+    "campus": "VAL"
    }
   ],
   "5120250065566": [
@@ -394,15 +394,15 @@
    },
    {
     "Servidor": "2129026",
-    "campus": "LF"
+    "campus": "VAL"
    },
    {
     "Servidor": "2221655",
-    "campus": "FS"
+    "campus": "VAL"
    },
    {
     "Servidor": "3272198",
-    "campus": "BAR"
+    "campus": "VAL"
    }
   ],
   "5120250058420": [
@@ -418,19 +418,19 @@
    },
    {
     "Servidor": "2129026",
-    "campus": "LF"
+    "campus": "VAL"
    },
    {
     "Servidor": "2785081",
-    "campus": "SSA"
+    "campus": "VAL"
    },
    {
     "Servidor": "2221655",
-    "campus": "FS"
+    "campus": "VAL"
    },
    {
     "Servidor": "3272198",
-    "campus": "BAR"
+    "campus": "VAL"
    }
   ],
   "5120250058365": [
@@ -522,15 +522,15 @@
   "5120250044755": [
    {
     "Servidor": "1983112",
-    "campus": "FS"
+    "campus": "LF"
    },
    {
     "Servidor": "2419000",
-    "campus": "FS"
+    "campus": "LF"
    },
    {
     "Servidor": "2865952",
-    "campus": "FS"
+    "campus": "LF"
    }
   ],
   "5120250044739": [
@@ -568,21 +568,21 @@
   "5120250030053": [
    {
     "Servidor": "1433732",
-    "campus": "SSA"
+    "campus": "LF"
    }
   ],
   "5120250023634": [
    {
     "Servidor": "1877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "2877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1174014",
-    "campus": "SSA"
+    "campus": "REI"
    }
   ],
   "5120250021542": [
@@ -594,15 +594,15 @@
   "5120250017570": [
    {
     "Servidor": "1877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1762481",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "2877826",
-    "campus": "JAC"
+    "campus": "REI"
    }
   ],
   "5120240051384": [
@@ -620,11 +620,11 @@
   "5120240048103": [
    {
     "Servidor": "1174014",
-    "campus": "JAC"
+    "campus": "SSA"
    },
    {
     "Servidor": "1625546",
-    "campus": "BRU"
+    "campus": "SSA"
    }
   ],
   "5120240047352": [
@@ -634,7 +634,7 @@
    },
    {
     "Servidor": "1625546",
-    "campus": "BRU"
+    "campus": "SSA"
    }
   ],
   "5120240046291": [
@@ -662,7 +662,7 @@
   "5120240045830": [
    {
     "Servidor": "3273237",
-    "campus": "REI"
+    "campus": "ILH"
    }
   ],
   "5120240039783": [
@@ -712,7 +712,7 @@
   "5120240018131": [
    {
     "Servidor": "2693067",
-    "campus": "LF"
+    "campus": "CAM"
    }
   ],
   "5120240016970": [
@@ -728,15 +728,15 @@
   "5120240012095": [
    {
     "Servidor": "1375635",
-    "campus": "FS"
+    "campus": "SSA"
    },
    {
     "Servidor": "1548636",
-    "campus": "FS"
+    "campus": "SSA"
    },
    {
     "Servidor": "2865952",
-    "campus": "FS"
+    "campus": "SSA"
    }
   ],
   "5120240008306": [
@@ -840,25 +840,25 @@
   "5120230007927": [
    {
     "Servidor": "268787",
-    "campus": "SF"
+    "campus": "SSA"
    }
   ],
   "5120230002275": [
    {
     "Servidor": "1966723",
-    "campus": "FS"
+    "campus": "SSA"
    },
    {
     "Servidor": "1667861",
-    "campus": "FS"
+    "campus": "SSA"
    },
    {
     "Servidor": "1548636",
-    "campus": "FS"
+    "campus": "SSA"
    },
    {
     "Servidor": "2865952",
-    "campus": "FS"
+    "campus": "SSA"
    }
   ],
   "5120230002259": [
@@ -896,43 +896,43 @@
   "5120220012375": [
    {
     "Servidor": "3069804",
-    "campus": "EUN"
+    "campus": "SSA"
    },
    {
     "Servidor": "1958920",
-    "campus": "EUN"
+    "campus": "SSA"
    },
    {
     "Servidor": "2148475",
-    "campus": "EUN"
+    "campus": "SSA"
    },
    {
     "Servidor": "1564971",
-    "campus": "EUN"
+    "campus": "SSA"
    }
   ],
   "5120220009110": [
    {
     "Servidor": "3518421",
-    "campus": "JAG"
+    "campus": "SSA"
    },
    {
     "Servidor": "1958920",
-    "campus": "JAG"
+    "campus": "SSA"
    },
    {
     "Servidor": "2148475",
-    "campus": "JAG"
+    "campus": "SSA"
    },
    {
     "Servidor": "1564971",
-    "campus": "JAG"
+    "campus": "SSA"
    }
   ],
   "5120220008513": [
    {
     "Servidor": "1667861",
-    "campus": "LF"
+    "campus": "SSA"
    }
   ],
   "5120220007770": [
@@ -944,73 +944,73 @@
   "5120220002779": [
    {
     "Servidor": "1174014",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "2877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1174005",
-    "campus": "JAC"
+    "campus": "REI"
    }
   ],
   "5120220002752": [
    {
     "Servidor": "1174014",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "2877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1174005",
-    "campus": "JAC"
+    "campus": "REI"
    }
   ],
   "5120220002736": [
    {
     "Servidor": "1174014",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "2877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1174005",
-    "campus": "JAC"
+    "campus": "REI"
    }
   ],
   "5120220002728": [
    {
     "Servidor": "1174014",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "2877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1877826",
-    "campus": "JAC"
+    "campus": "REI"
    },
    {
     "Servidor": "1174005",
-    "campus": "JAC"
+    "campus": "REI"
    }
   ],
   "5120210031296": [
@@ -1086,13 +1086,13 @@
   "5120200020682": [
    {
     "Servidor": "1584862",
-    "campus": "CAM"
+    "campus": "SAM"
    }
   ],
   "5120200019102": [
    {
     "Servidor": "1667861",
-    "campus": "LF"
+    "campus": "SSA"
    }
   ],
   "5120200006370": [
@@ -1178,21 +1178,21 @@
   "5120190021576": [
    {
     "Servidor": "1564967",
-    "campus": "LF"
+    "campus": "SF"
    },
    {
     "Servidor": "2148475",
-    "campus": "LF"
+    "campus": "SF"
    },
    {
     "Servidor": "268572",
-    "campus": "LF"
+    "campus": "SF"
    }
   ],
   "5120190016076": [
    {
     "Servidor": "1098511",
-    "campus": "LF"
+    "campus": "SSA"
    }
   ],
   "5120190008430": [
@@ -1204,11 +1204,11 @@
   "5120180010504": [
    {
     "Servidor": "2693067",
-    "campus": "LF"
+    "campus": "SAM"
    },
    {
     "Servidor": "2148475",
-    "campus": "LF"
+    "campus": "SAM"
    }
   ],
   "5120180005640": [
@@ -1232,13 +1232,13 @@
   "5120180002498": [
    {
     "Servidor": "2148475",
-    "campus": "LF"
+    "campus": "SAM"
    }
   ],
   "5120180002048": [
    {
     "Servidor": "2148475",
-    "campus": "LF"
+    "campus": "SAM"
    }
   ],
   "5120170001383": [
@@ -1250,25 +1250,25 @@
   "5120160011165": [
    {
     "Servidor": "2275005",
-    "campus": "CAM"
+    "campus": "SSA"
    },
    {
     "Servidor": "1780798",
-    "campus": "CAM"
+    "campus": "SSA"
    },
    {
     "Servidor": "1275005",
-    "campus": "CAM"
+    "campus": "SSA"
    },
    {
     "Servidor": "1226151",
-    "campus": "CAM"
+    "campus": "SSA"
    }
   ],
   "5120160009632": [
    {
     "Servidor": "1189954",
-    "campus": "CAM"
+    "campus": "SSA"
    }
   ],
   "5120160005653": [
@@ -1290,15 +1290,15 @@
   "5120150009281": [
    {
     "Servidor": "1780798",
-    "campus": "FS"
+    "campus": "SSA"
    },
    {
     "Servidor": "2865952",
-    "campus": "FS"
+    "campus": "SSA"
    },
    {
     "Servidor": "1768060",
-    "campus": "FS"
+    "campus": "SSA"
    }
   ],
   "5120150001256": [
@@ -1316,11 +1316,11 @@
   "5120130012066": [
    {
     "Servidor": "1174014",
-    "campus": "JAC"
+    "campus": "SSA"
    },
    {
     "Servidor": "282497",
-    "campus": "LF"
+    "campus": "SSA"
    }
   ],
   "5120130012074": [
@@ -1332,7 +1332,7 @@
   "5120130012031": [
    {
     "Servidor": "1174014",
-    "campus": "JAC"
+    "campus": "SSA"
    }
   ],
   "3020150047291": [
@@ -1367,12 +1367,12 @@
   ],
   "5120260057523": [
    {
-    "campus": ""
+    "campus": "VC"
    }
   ],
   "5120170007691": [
    {
-    "campus": ""
+    "campus": "SSA"
    }
   ],
   "5120260073448": [
@@ -1382,11 +1382,227 @@
    },
    {
     "Servidor": "365793",
-    "campus": "JAC"
+    "campus": "SSA"
    },
    {
     "Servidor": "2161522",
+    "campus": "SSA"
+   }
+  ],
+  "5120260130506": [
+   {
+    "Servidor": "2019989",
+    "campus": "ILH"
+   },
+   {
+    "Servidor": "1618687",
+    "campus": "BAR"
+   }
+  ],
+  "5120260130034": [
+   {
+    "Servidor": "1836152",
+    "campus": "BRU"
+   },
+   {
+    "Servidor": "1824238",
     "campus": "EUN"
+   },
+   {
+    "Servidor": "2320382",
+    "campus": "ILH"
+   },
+   {
+    "Servidor": "1618687",
+    "campus": "BAR"
+   }
+  ],
+  "5120260129249": [
+   {
+    "Servidor": "1667861",
+    "campus": "FS"
+   },
+   {
+    "Servidor": "2161528",
+    "campus": "SEA"
+   }
+  ],
+  "5120260128838": [
+   {
+    "Servidor": "1454866",
+    "campus": "LF"
+   },
+   {
+    "Servidor": "2040033",
+    "campus": "LF"
+   }
+  ],
+  "5120260128811": [
+   {
+    "Servidor": "1966100",
+    "campus": "IRE"
+   }
+  ],
+  "5120260128790": [
+   {
+    "Servidor": "1529222",
+    "campus": "FS"
+   }
+  ],
+  "5120260128757": [
+   {
+    "Servidor": "1966100",
+    "campus": "IRE"
+   },
+   {
+    "Servidor": "1852068",
+    "campus": "VC"
+   }
+  ],
+  "5120260109213": [
+   {
+    "Servidor": "2157230",
+    "campus": "FS"
+   }
+  ],
+  "5120260097517": [
+   {
+    "Servidor": "2025245",
+    "campus": "ILH"
+   }
+  ],
+  "5120260096570": [
+   {
+    "Servidor": "3271674",
+    "campus": "ILH"
+   }
+  ],
+  "5120260096405": [
+   {
+    "Servidor": "3271674",
+    "campus": "ILH"
+   }
+  ],
+  "5120260096049": [
+   {
+    "Servidor": "1529222",
+    "campus": "FS"
+   }
+  ],
+  "5120260096030": [
+   {
+    "Servidor": "1529222",
+    "campus": "FS"
+   },
+   {
+    "Servidor": "2157230",
+    "campus": "FS"
+   }
+  ],
+  "5120260090458": [
+   {
+    "Servidor": "3074421",
+    "campus": "FS"
+   }
+  ],
+  "5120260086930": [
+   {
+    "Servidor": "1027788",
+    "campus": "SSA"
+   }
+  ],
+  "5120260086922": [
+   {
+    "Servidor": "1966100",
+    "campus": "IRE"
+   }
+  ],
+  "5120260086663": [
+   {
+    "Servidor": "1847700",
+    "campus": "VC"
+   },
+   {
+    "Servidor": "1639379",
+    "campus": "BAR"
+   },
+   {
+    "Servidor": "1737324",
+    "campus": "CAM"
+   },
+   {
+    "Servidor": "1190820",
+    "campus": "CAM"
+   },
+   {
+    "Servidor": "1246368",
+    "campus": "BRU"
+   },
+   {
+    "Servidor": "1572294",
+    "campus": "SSA"
+   },
+   {
+    "Servidor": "2148475",
+    "campus": "BAR"
+   }
+  ],
+  "5120260086655": [
+   {
+    "Servidor": "1246368",
+    "campus": "BRU"
+   }
+  ],
+  "5120260086612": [
+   {
+    "Servidor": "1246368",
+    "campus": "BRU"
+   },
+   {
+    "Servidor": "3479806",
+    "campus": "LF"
+   },
+   {
+    "Servidor": "2148475",
+    "campus": "BAR"
+   }
+  ],
+  "5120260086590": [
+   {
+    "Servidor": "1669343",
+    "campus": "JEQ"
+   },
+   {
+    "Servidor": "1958920",
+    "campus": "CAM"
+   },
+   {
+    "Servidor": "2148475",
+    "campus": "BAR"
+   }
+  ],
+  "5120260086558": [
+   {
+    "Servidor": "3417528",
+    "campus": "BAR"
+   },
+   {
+    "Servidor": "1034247",
+    "campus": "FS"
+   }
+  ],
+  "5120260086531": [
+   {
+    "Servidor": "2041501",
+    "campus": "BAR"
+   },
+   {
+    "Servidor": "3417528",
+    "campus": "BAR"
+   },
+   {
+    "Servidor": "1034247",
+    "campus": "FS"
    }
   ]
  }
