@@ -630,9 +630,9 @@ describe('pseudonymize', () => {
   });
 
   test('normaliza caixa e espaços — mesma pessoa, mesmo pseudônimo', () => {
-    const canonico = pseudonymize('Eduardo Oliveira Teles', SALT);
-    expect(pseudonymize('Eduardo Oliveira teles', SALT)).toBe(canonico);
-    expect(pseudonymize('  EDUARDO OLIVEIRA TELES  ', SALT)).toBe(canonico);
+    const canonico = pseudonymize('Fulano Exemplo Silva', SALT);
+    expect(pseudonymize('Fulano Exemplo silva', SALT)).toBe(canonico);
+    expect(pseudonymize('  FULANO EXEMPLO SILVA  ', SALT)).toBe(canonico);
   });
 
   test('preserva valores vazios para que .filter(Boolean) siga funcionando', () => {

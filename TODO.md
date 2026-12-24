@@ -64,8 +64,8 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
       vir da barra global; ficaram três seletores na aba (curso, categoria,
       situação). `src/posgraduacao.js` reescrito; a versão antiga segue em
       `src/pos-validacao.js`.
-      **Para desfazer: `git revert 49713cf`.**
-- [x] **Nomes de curso legíveis** (`ba90b53`) — os nomes do SUAP têm 79
+      **Para desfazer: `git revert 14ba9ef`.**
+- [x] **Nomes de curso legíveis** (`07e5ba7`) — os nomes do SUAP têm 79
       caracteres na mediana e chegam a 121; truncá-los deixava oito programas de
       "Docência para a Educação Profissional e Tecnológica" idênticos no filtro.
       `nomeCursoCurto()` tira o código de matrícula, o nível do curso (que a
@@ -75,7 +75,7 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
       gráfico o rótulo quebra em duas linhas e marca o corte com reticências.
       Os vinte campi voltam a ter rótulo: classe `.alta` (620 px) e `autoSkip`
       desligado. "Cursos por Campus" virou barra vertical com a sigla.
-- [x] **Chave do CARTO nos ladrilhos** (`c60a879`) — desde set/2026 o serviço
+- [x] **Chave do CARTO nos ladrilhos** (`ac3bd25`) — desde set/2026 o serviço
       exige chave, e os sete mapas vinham com "API KEY REQUIRED" atravessado. A
       URL, antes duplicada, virou a constante `CARTO_TILES` em `src/maps.js`.
       Estilo passou de `light_all` para `voyager`. **A chave é de cliente e fica
@@ -249,6 +249,12 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 - [x] Cobertura E2E de filtro de campus contra `data.json` real (26 testes)
 - [x] **Playwright E2E (smoke, navegador real)** — `e2e/dashboard.smoke.spec.js` com 9 testes: carga real do `data.json`, mapas Leaflet com circle markers + modal ampliado, Chart.js em todas as 8 abas, troca de abas, filtros (campus e pós-graduação com subtabs), tabela expande/exporta `.xlsx`, modal de metodologia, zero erros de console. Config: `playwright.config.js` (sobe `live-server:8080`, reusa se já rodando). Comandos: `npm run test:e2e` / `test:e2e:headed` / `test:e2e:report`. Jest ignora `e2e/` via `testPathIgnorePatterns`
 
+### LGPD — limpeza do histórico (dez/2026)
+- [x] **Histórico reescrito em 24/12/2026** — nomes, matrículas e e-mails saíram das versões antigas de `data.json` e das planilhas brutas, aqui e no `relatorio-grupos-pesquisa`. Todos os commits foram mantidos, com códigos novos
+- [ ] **Pedir ao suporte do GitHub a remoção dos commits antigos e da ref do PR #1** — até lá, os links antigos ainda abrem os arquivos
+- [ ] **Limpar o histórico do `scraper-SUAPCNPQ`** — `data/` tem planilhas do Lattes em dois commits de 15/06/2026
+- [ ] **Limpar o histórico do `scraper-DGP`** — a amostra em `samples/` trazia nome e e-mail dos líderes de grupo
+
 ### LGPD e fundação técnica (ago/2026)
 - [x] **`data.json` público anonimizado** — `posgraduacao` não emite mais `nome`/`matricula`/`email_academico`/`email_pessoal`; `dedupKey` e os campos `orientador`/`bolsista` de IC viram pseudônimos estáveis (`pseudonymize()` em `scripts/build.js`, salt em `.build-salt` gitignored). Nenhuma feature mudou: o frontend só usava esses campos em `new Set(...).size`
 - [x] **`data-groups.json` fora do versionamento e do histórico** — continha nomes, contatos e composição de equipes; purgado com `git filter-repo`, `.git` caiu de 210 MB → 34 MB
@@ -298,7 +304,7 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 - [x] **Campus Itabuna (ITA)** — o SUAP passou a listar Itabuna como campus. `CAMPUS_TO_CITY` ganhou `ITA: ITABUNA` (26 códigos), as coordenadas já existiam em `IFBA_COORDS` porque o DGP listava Itabuna como unidade, e o filtro de campus do `index.html` ganhou a opção. 8 registros
 
 ### Automação e estado das bases (31/08/2026)
-- [x] **Refresh automático dos grupos de pesquisa rodando ponta a ponta** — a rodada agendada de 31/08/2026 (run 33391536036) passou em 3m27s: clonou o `scraper-DGP`, varreu o DGP/CNPq, atualizou só o array `grupos` do `data.json`, commitou como `prof-davifr` (d047af9) e disparou o deploy do Pages (run 33391821794). O ciclo semanal não depende de credencial nem de `dados/`
+- [x] **Refresh automático dos grupos de pesquisa rodando ponta a ponta** — a rodada agendada de 31/08/2026 (run 33391536036) passou em 3m27s: clonou o `scraper-DGP`, varreu o DGP/CNPq, atualizou só o array `grupos` do `data.json`, commitou como `prof-davifr` (bb63851) e disparou o deploy do Pages (run 33391821794). O ciclo semanal não depende de credencial nem de `dados/`
 - [x] **Bases conferidas no `data.json` publicado** — bibliográfica 50.700, técnica 70.856, inovação 265 (INPI), orientações concluídas 26.131, em andamento 2.545, grupos 210, pós-graduação 2.548, IC 1.333
 
 ---
@@ -307,7 +313,7 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 
 ### 🚨 Bloqueios com prazo
 
-- [x] **CI vermelho desde 27/08/2026, resolvido em 01/09** — o passo "Validar estrutura e ausência de PII" falhava (run 33102453371, commit `beb67bd`) porque a guarda de `scripts/validate-data.js` varre todo arquivo versionado e acusava o endereço no-reply escrito por extenso no `git config user.email` de `.github/workflows/refresh-grupos.yml`. O endereço passou a ser montado em tempo de execução, a partir de `github.repository_owner` e `github.repository_owner_id`: a autoria do commit automático continua a mesma e o arquivo não guarda mais endereço nenhum. A isenção de `.github/workflows/` foi descartada, porque abriria buraco na guarda. Verde no run 33444294599
+- [x] **CI vermelho desde 27/08/2026, resolvido em 01/09** — o passo "Validar estrutura e ausência de PII" falhava (run 33102453371, commit `75d23e8`) porque a guarda de `scripts/validate-data.js` varre todo arquivo versionado e acusava o endereço no-reply escrito por extenso no `git config user.email` de `.github/workflows/refresh-grupos.yml`. O endereço passou a ser montado em tempo de execução, a partir de `github.repository_owner` e `github.repository_owner_id`: a autoria do commit automático continua a mesma e o arquivo não guarda mais endereço nenhum. A isenção de `.github/workflows/` foi descartada, porque abriria buraco na guarda. Verde no run 33444294599
 - [x] **Coleta do INPI passou para a máquina local** — o cron mensal do `refresh-inovacao.yml` foi removido em 01/09. Ele dependia de um PAT (`SCRAPER_INPI_TOKEN`) só porque o runner público precisa alcançar o `scraper-INPI`, que é privado; na máquina do assessor os dois repositórios estão no disco e nenhum token é preciso. O agendamento vive em `scraper-INPI/systemd/`, verifica todo dia e coleta a cada 25 dias. O `workflow_dispatch` continua no lugar, como reserva — e só ele ainda exigiria o segredo
 - [x] **Actions ainda em `@v4` (Node 20 descontinuado)** — resolvido em 20/09/2026: `ci.yml`, `refresh-grupos.yml` e `refresh-inovacao.yml` usam `actions/checkout@v5` e `actions/setup-node@v5`. Texto original: — toda rodada sai com a anotação "Node.js 20 is deprecated … forced to run on Node.js 24" para `actions/checkout@v4` e `actions/setup-node@v4` (runs 33102453371 e 33391536036). Subir os três workflows (`ci.yml`, `refresh-grupos.yml`, `refresh-inovacao.yml`) para `@v5` antes de o forçamento virar erro
 
