@@ -251,9 +251,9 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 
 ### LGPD — limpeza do histórico (dez/2026)
 - [x] **Histórico reescrito em 24/12/2026** — nomes, matrículas e e-mails saíram das versões antigas de `data.json` e das planilhas brutas, aqui e no `relatorio-grupos-pesquisa`. Todos os commits foram mantidos, com códigos novos
-- [ ] **Pedir ao suporte do GitHub a remoção dos commits antigos e da ref do PR #1** — até lá, os links antigos ainda abrem os arquivos
-- [ ] **Limpar o histórico do `scraper-SUAPCNPQ`** — `data/` tem planilhas do Lattes em dois commits de 15/06/2026
-- [ ] **Limpar o histórico do `scraper-DGP`** — a amostra em `samples/` trazia nome e e-mail dos líderes de grupo
+- [ ] **Pedir ao suporte do GitHub a remoção dos commits antigos dos quatro repositórios e da ref do PR #1 daqui** — até lá, os links antigos ainda abrem os arquivos
+- [x] **Histórico do `scraper-SUAPCNPQ` reescrito em 24/12/2026** — a pasta `data/`, com planilhas do Lattes, saiu dos commits antigos
+- [x] **Histórico do `scraper-DGP` reescrito em 24/12/2026** — a planilha de amostra antiga e os e-mails saíram; ficou só a amostra sem nomes
 
 ### LGPD e fundação técnica (ago/2026)
 - [x] **`data.json` público anonimizado** — `posgraduacao` não emite mais `nome`/`matricula`/`email_academico`/`email_pessoal`; `dedupKey` e os campos `orientador`/`bolsista` de IC viram pseudônimos estáveis (`pseudonymize()` em `scripts/build.js`, salt em `.build-salt` gitignored). Nenhuma feature mudou: o frontend só usava esses campos em `new Set(...).size`
