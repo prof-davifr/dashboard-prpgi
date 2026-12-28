@@ -249,6 +249,13 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 - [x] Cobertura E2E de filtro de campus contra `data.json` real (26 testes)
 - [x] **Playwright E2E (smoke, navegador real)** — `e2e/dashboard.smoke.spec.js` com 9 testes: carga real do `data.json`, mapas Leaflet com circle markers + modal ampliado, Chart.js em todas as 8 abas, troca de abas, filtros (campus e pós-graduação com subtabs), tabela expande/exporta `.xlsx`, modal de metodologia, zero erros de console. Config: `playwright.config.js` (sobe `live-server:8080`, reusa se já rodando). Comandos: `npm run test:e2e` / `test:e2e:headed` / `test:e2e:report`. Jest ignora `e2e/` via `testPathIgnorePatterns`
 
+### LGPD — código no lugar do SIAPE (dez/2026)
+- [x] **`Servidor` virou código no `data.json` e no `inpi-campus.json`** — `codigoServidor()` em `scripts/build.js`, com o salt que já existia. Totais, distintos e ranking iguais aos da mesma coleta. O `data-groups.json` local continua com o SIAPE, que o `relatorio-grupos-pesquisa` usa
+- [x] **Pseudônimos dos alunos inventores refeitos com salt** — `inventores-inpi.js` carrega o salt, e `pseudonymize()` falha sem ele
+- [x] **`npm run validate` reprova por padrão** — lista fechada de campos, código obrigatório nos campos de pessoa, vínculo, e-mail, CPF, matrícula rotulada e, com o `data-groups.json` local, nomes e matrículas conhecidos
+- [x] **Exemplos de testes, comentários e documentação com nomes e números inventados**
+- [ ] **Repetir a limpeza do histórico** depois do merge (exige `push --force`)
+
 ### LGPD — limpeza do histórico (dez/2026)
 - [x] **Histórico reescrito em 24/12/2026** — nomes, matrículas e e-mails saíram das versões antigas de `data.json` e das planilhas brutas, aqui e no `relatorio-grupos-pesquisa`. Todos os commits foram mantidos, com códigos novos
 - [ ] **Pedir ao suporte do GitHub a remoção dos commits antigos dos quatro repositórios e da ref do PR #1 daqui** — até lá, os links antigos ainda abrem os arquivos

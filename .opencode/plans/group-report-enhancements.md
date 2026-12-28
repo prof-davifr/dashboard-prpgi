@@ -38,7 +38,7 @@ dashboard-PRPGI/
 ```json
 {
   "meta": { "minYear": 2000, "maxYear": 2026, "generatedAt": "...", "campuses": ["BAR", "SSA", ...] },
-  "bibliografica": [{ "Ano": 2024, "Tipo": "Artigos...", "campus": "SSA", "Servidor": "1234567", "dedupKey": "..." }],
+  "bibliografica": [{ "Ano": 2024, "Tipo": "Artigos...", "campus": "SSA", "Servidor": "0001234", "dedupKey": "..." }],
   "tecnica": [...],
   "inovacao": [...],
   "concluidas": [...],
@@ -52,7 +52,7 @@ dashboard-PRPGI/
 ```json
 {
   "grupos": [{
-    "Nome": "Grupo de Pesquisa em IA",
+    "Nome": "Grupo de Pesquisa de Exemplo",
     "Situacao": "Certificado",
     "AnoFormacao": "2015",
     "Pesquisadores": "5",
@@ -73,10 +73,10 @@ dashboard-PRPGI/
       "Tipo": "Artigos Completos Publicados em Periódicos",
       "campus": "SSA",
       "Estrato": "A1",
-      "Publicacao": "KIDA, A. A. ; LIMA, A. C. S. . High-Accuracy EMT Simulations...",
+      "Publicacao": "AUTORES... . Título do artigo...",
       "Periodico": "ELECTRIC POWER SYSTEMS RESEARCH",
       "ISSN": "03787796",
-      "Servidor": "1317036"
+      "Servidor": "0000001"
     }],
     "tecnica": [...],
     "inovacao": [...],
@@ -1099,7 +1099,7 @@ Phases 1-4 are **independent** and can be implemented in any order. Phase 5 depe
 
 1. **CSV Header Normalization**: `build.js` normalizes CSV headers by removing accents and spaces. `Linhas de Pesquisa` becomes `LinhasdePesquisa`. Always check the normalized key name.
 
-2. **`Publicação` Field**: Contains formatted author + title string (e.g., `"KIDA, A. A. ; LIMA, A. C. S. . High-Accuracy EMT Simulations..."`). This is used as the "Título/Detalhes" in the production table. Do NOT try to parse authors separately unless explicitly requested.
+2. **`Publicação` Field**: Contains formatted author + title string (e.g., `"AUTORES... . Título do artigo..."`). This is used as the "Título/Detalhes" in the production table. Do NOT try to parse authors separately unless explicitly requested.
 
 3. **`Servidor` Field**: Contains IFBA server ID(s) extracted from `VinculoQueryset` strings. Multi-author productions are duplicated with one `Servidor` ID per row.
 

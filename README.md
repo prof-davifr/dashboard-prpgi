@@ -68,7 +68,9 @@ dados pessoais nele:
   deduplicação e a contagem de alunos únicos.
 - **IC**: `orientador` e `bolsista` são pseudônimos estáveis — o dashboard só usa
   esses campos para contar pessoas distintas.
-- **Lattes**: `Servidor` já é a matrícula SIAPE, não o nome.
+- **Lattes e INPI**: `Servidor` é um código no lugar da matrícula SIAPE. Vale também
+  para o `inpi-campus.json`. Se um `data.json` antigo voltar por `git pull` ou
+  merge, `npm run codigos` refaz a troca sem rebuild; rodar de novo não muda nada.
 
 #### O salt de pseudonimização
 

@@ -49,19 +49,19 @@ describe('extractServidorIds', () => {
 
   test('returns a Set with unique Servidor IDs', () => {
     const records = [
-      { Servidor: '1234567' },
-      { Servidor: '9999999' },
-      { Servidor: '1234567' }, // duplicate
+      { Servidor: '0001234' },
+      { Servidor: '0009999' },
+      { Servidor: '0001234' }, // duplicate
     ];
     const ids = ctx.extractServidorIds(records);
     expect(ids.size).toBe(2);
-    expect(ids.has('1234567')).toBe(true);
-    expect(ids.has('9999999')).toBe(true);
+    expect(ids.has('0001234')).toBe(true);
+    expect(ids.has('0009999')).toBe(true);
   });
 
   test('ignores records with no Servidor field', () => {
     const records = [
-      { Servidor: '1234567' },
+      { Servidor: '0001234' },
       { Tipo: 'Artigo' }, // no Servidor
       { Servidor: null },
     ];

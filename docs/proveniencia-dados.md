@@ -85,7 +85,9 @@ O campo `Servidor` contém uma string com dados dos vínculos:
 ```
 <VinculoQueryset [<Vinculo: Nome do Servidor (ID) (Servidor)>]>
 ```
-O pipeline extrai o **ID numérico** (mín. 7 dígitos) e o **nome completo** para:
+O pipeline extrai o **ID numérico** (SIAPE, 5 a 7 dígitos) e o **nome completo**.
+Nenhum dos dois é publicado: no `data.json`, `Servidor` é um código
+(`codigoServidor()` em `scripts/build.js`). Os dois servem para:
 - Contagem distinta de servidores
 - Resolução de nomes entre fontes (Lattes ↔ DGP)
 - Suporte a multiautoria (mesma produção com múltiplos servidores)
@@ -284,11 +286,11 @@ Projetos de Iniciação Científica e Tecnológica (ICT) do IFBA submetidos no �
 | Índice | Coluna | Descrição | Exemplo |
 |---|---|---|---|
 | 0 | Nº | Número sequencial | `1` |
-| 1 | Orientador | Nome do orientador | `Marcelo Santana Silva` |
-| 2 | Bolsista | Nome do bolsista | `Amanda Maria de Souza` |
+| 1 | Orientador | Nome do orientador | `Fulano de Exemplo` |
+| 2 | Bolsista | Nome do bolsista | `Beltrana de Amostra` |
 | 3 | Curso do bolsista | Curso do bolsista | `Engenharia de Alimentos` |
 | 4 | Campus | Código ou nome do campus | `SSA`, `Salvador` |
-| 5 | Título | Título do projeto | `Inovações Sociais...` |
+| 5 | Título | Título do projeto | `Título do projeto` |
 | 6 | Área do conhecimento | Grande área CNPq | `Engenharias` |
 | 7 | Modalidade | Programa de IC | `PIBIC`, `PIBITI`, `PIBIC-EM` |
 | 8 | Titulação do orientador | Doutorado, Mestrado | `Doutorado` |
@@ -429,8 +431,8 @@ consultava.
 Por isso o resultado da cascata é gravado em `inpi-campus.json`, versionado.
 Quando `dados/` está por perto, `refresh-inovacao.js` resolve a cascata e
 atualiza o mapa; quando não está, ele lê o mapa. O CI cai sempre no segundo
-caso. O arquivo guarda apenas número INPI → SIAPE → campus, que o `data.json`
-já publica.
+caso. O arquivo guarda apenas número INPI → código do servidor → campus, que o
+`data.json` já publica.
 
 #### LGPD
 
@@ -476,6 +478,7 @@ fora do git.
 vínculo de aluno, estudante ou bolsista e sem SIAPE; quem tem SIAPE conta como
 servidor. O pseudônimo vem de `pseudonymize()` sobre o nome normalizado, o
 mesmo tratamento dos bolsistas de IC, e serve só para contar alunos distintos.
+O script exige o salt e para se não o encontrar.
 
 `refresh-inovacao.js` copia a lista para o campo `Alunos` de cada registro do
 ativo, e o card conta os pseudônimos distintos nos registros do filtro. O
@@ -962,7 +965,7 @@ Nos gráficos de evolução e pizza, categorias com <2% do total são agregadas 
 
 ### 6.7 Definição de Pesquisador Ativo
 
-Servidor do IFBA com ao menos um registro em qualquer das bases Lattes (bibliográfica, técnica, orientações concluídas ou em andamento) dentro do período/campus selecionado. Identificado pelo código numérico de servidor (7+ dígitos).
+Servidor do IFBA com ao menos um registro em qualquer das bases Lattes (bibliográfica, técnica, orientações concluídas ou em andamento) dentro do período/campus selecionado. Identificado pelo código do servidor, um pseudônimo de 16 caracteres que preserva a contagem de pessoas distintas e não revela o SIAPE.
 
 ---
 

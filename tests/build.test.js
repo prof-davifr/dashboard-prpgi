@@ -18,6 +18,9 @@ const {
   normalizePolo,
   CAMPUS_CODE_FIX,
   pseudonymize,
+  codigoServidor,
+  usarSaltExistente,
+  RE_CODIGO,
   shortHash,
   loadOrCreateSalt,
   SALT_FILE,
@@ -676,12 +679,12 @@ describe('data.json publicado não contém dados pessoais', () => {
   // valor: `extrairVinculos` não casava SIAPE curto, e o QuerySet cru — com o
   // nome completo dentro — ia para `Servidor`.
   test.each(['bibliografica', 'tecnica', 'inovacao', 'concluidas', 'andamento'])(
-    '%s traz só a matrícula em Servidor, nunca o QuerySet cru',
+    '%s traz só código em Servidor, nunca SIAPE nem o QuerySet cru',
     (ds) => {
       const sujos = data[ds]
         .map(r => r.Servidor)
-        .filter(v => v !== null && v !== undefined && v !== '' && !/^\d+$/.test(String(v)));
-      expect(sujos.slice(0, 3)).toEqual([]);
+        .filter(v => v !== null && v !== undefined && !RE_CODIGO.test(v));
+      expect(sujos.length).toBe(0);
     }
   );
 
@@ -923,26 +926,26 @@ const QS = (...pares) =>
 
 describe('extrairVinculos', () => {
   test('lê nome e id de cada vínculo do QuerySet', () => {
-    expect(extrairVinculos(QS(['Ana Maria Costa', '1234567'], ['Joao Silva', '7654321'])))
+    expect(extrairVinculos(QS(['Ana Amostra', '0001234'], ['Bento Exemplo', '0007654'])))
       .toEqual([
-        { id: '1234567', nome: 'Ana Maria Costa' },
-        { id: '7654321', nome: 'Joao Silva' }
+        { id: '0001234', nome: 'Ana Amostra' },
+        { id: '0007654', nome: 'Bento Exemplo' }
       ]);
   });
 
   test('sem nome legível, cai para os ids entre parênteses', () => {
-    expect(extrairVinculos('<VinculoQueryset [(1234567) (Servidor)]>'))
-      .toEqual([{ id: '1234567', nome: '' }]);
+    expect(extrairVinculos('<VinculoQueryset [(0001234) (Servidor)]>'))
+      .toEqual([{ id: '0001234', nome: '' }]);
   });
 
   test('aceita SIAPE de 5 e 6 dígitos dos servidores antigos', () => {
-    expect(extrairVinculos(QS(['Davi Kiermes Tavares', '383087'], ['Elias Ramos', '26861'])))
+    expect(extrairVinculos(QS(['Dario Quermes Tavora', '000006'], ['Elpidio Ramalhete', '00005'])))
       .toEqual([
-        { id: '383087', nome: 'Davi Kiermes Tavares' },
-        { id: '26861', nome: 'Elias Ramos' }
+        { id: '000006', nome: 'Dario Quermes Tavora' },
+        { id: '00005', nome: 'Elpidio Ramalhete' }
       ]);
-    expect(extrairVinculos('<VinculoQueryset [(383087) (Servidor)]>'))
-      .toEqual([{ id: '383087', nome: '' }]);
+    expect(extrairVinculos('<VinculoQueryset [(000006) (Servidor)]>'))
+      .toEqual([{ id: '000006', nome: '' }]);
   });
 
   test('valor vazio devolve lista vazia', () => {
@@ -953,62 +956,62 @@ describe('extrairVinculos', () => {
 
 describe('nomeNaCitacao', () => {
   test('casa sobrenome com a inicial do prenome', () => {
-    expect(nomeNaCitacao('Alexandre de Oliveira Fernandes', 'FERNANDES, A. O.; Semana Nacional. 2020.')).toBe(true);
+    expect(nomeNaCitacao('Anacleto de Montalvo Figueira', 'FIGUEIRA, A. M.; Semana Nacional. 2020.')).toBe(true);
   });
 
   test('sobrenome igual e inicial diferente é outra pessoa', () => {
-    expect(nomeNaCitacao('Alexandre de Oliveira Fernandes', 'OLIVEIRA, J. R. S.; Semana Nacional. 2013.')).toBe(false);
-    expect(nomeNaCitacao('Ademildes Romana Santos', 'SANTOS, J. N. S. C.; Semana Nacional. 2025.')).toBe(false);
+    expect(nomeNaCitacao('Anacleto de Montalvo Figueira', 'MONTALVO, J. R. S.; Semana Nacional. 2013.')).toBe(false);
+    expect(nomeNaCitacao('Adelmira Romeira Salgueiro', 'SALGUEIRO, J. N. S. C.; Semana Nacional. 2025.')).toBe(false);
   });
 
   test('a inicial vale só se vier de um nome anterior ao sobrenome citado', () => {
-    // o F de "Fernandes" não pode servir de prenome em "OLIVEIRA, F. J. R."
-    expect(nomeNaCitacao('Alexandre de Oliveira Fernandes', 'OLIVEIRA, F. J. R.; Semana Nacional. 2018.')).toBe(false);
-    expect(nomeNaCitacao('Maria Jose da Silva', 'SILVA, M. J. ; OUTRO, A. . Artigo. 2020.')).toBe(true);
+    // o F de "Figueira" não pode servir de prenome em "MONTALVO, F. J. R."
+    expect(nomeNaCitacao('Anacleto de Montalvo Figueira', 'MONTALVO, F. J. R.; Semana Nacional. 2018.')).toBe(false);
+    expect(nomeNaCitacao('Marilda Josefa Silvestre', 'SILVESTRE, M. J. ; OUTRO, A. . Artigo. 2020.')).toBe(true);
   });
 
   test('aceita autor por extenso, sem vírgula', () => {
-    expect(nomeNaCitacao('Marcelo Nava', 'Marcelo Nava ; LIMA, E. P. R. . Recrystallization Kinetics.')).toBe(true);
-    expect(nomeNaCitacao('Pedro Cunha de Lima', 'Nicole Araujo ; Pedro Lima ; Marcelo Nava . Effect of Titanium.')).toBe(true);
+    expect(nomeNaCitacao('Murilo Narciso', 'Murilo Narciso ; LOUSADA, E. P. R. . Artigo de Exemplo.')).toBe(true);
+    expect(nomeNaCitacao('Pericles Cunegundes de Lousada', 'Norma Arcoverde ; Pericles Cunegundes Lousada ; Murilo Narciso . Outro Artigo de Exemplo.')).toBe(true);
   });
 
   test('citação sem lista de autores não permite julgar', () => {
-    expect(nomeNaCitacao('Alexandre de Oliveira Fernandes', 'Sistema de gestao XPTO')).toBe(true);
-    expect(nomeNaCitacao('Alexandre de Oliveira Fernandes', 'Sistema web para controle de uma maquete. 2010.')).toBe(true);
-    expect(nomeNaCitacao('Alexandre de Oliveira Fernandes', 'Registros ou Patente: Software. Numero: BR512024003978-3.')).toBe(true);
+    expect(nomeNaCitacao('Anacleto de Montalvo Figueira', 'Sistema de gestao XPTO')).toBe(true);
+    expect(nomeNaCitacao('Anacleto de Montalvo Figueira', 'Sistema web para controle de uma maquete. 2010.')).toBe(true);
+    expect(nomeNaCitacao('Anacleto de Montalvo Figueira', 'Registros ou Patente: Software. Numero: BR512024003978-3.')).toBe(true);
   });
 
   test('organizador único sem vírgula responde pelo sobrenome', () => {
-    const cit = 'BARRIOS BARRIOS BARTOLO E.; Semana Nacional de Ciencia e Tecnologia. 2012.';
-    expect(nomeNaCitacao('Bartolo Elias Barrios Barrios', cit)).toBe(true);
-    expect(nomeNaCitacao('Alexandre de Oliveira Fernandes', cit)).toBe(false);
-    expect(nomeNaCitacao('Leandro Rafael Prado', 'Leandro Rafael Prado; I Seminario de Meio Ambiente. 2018.')).toBe(true);
+    const cit = 'BRANDURA BRANDURA BALTASAR E.; Semana Nacional de Ciencia e Tecnologia. 2012.';
+    expect(nomeNaCitacao('Baltasar Elpidio Brandura Brandura', cit)).toBe(true);
+    expect(nomeNaCitacao('Anacleto de Montalvo Figueira', cit)).toBe(false);
+    expect(nomeNaCitacao('Laurindo Rufino Pradaria', 'Laurindo Rufino Pradaria; I Seminario de Meio Ambiente. 2018.')).toBe(true);
   });
 });
 
 describe('filtrarPorAutoria', () => {
   const vinculos = [
-    { id: '1', nome: 'Alexandre de Oliveira Fernandes' },
-    { id: '2', nome: 'Ademildes Romana Santos' }
+    { id: '1', nome: 'Anacleto de Montalvo Figueira' },
+    { id: '2', nome: 'Adelmira Romeira Salgueiro' }
   ];
 
   test('mantém só quem a citação nomeia', () => {
-    expect(filtrarPorAutoria(vinculos, 'FERNANDES, A. O.; Semana Nacional. 2020.', 'tecnica'))
+    expect(filtrarPorAutoria(vinculos, 'FIGUEIRA, A. M.; Semana Nacional. 2020.', 'tecnica'))
       .toEqual([vinculos[0]]);
   });
 
   test('descarta a linha quando a citação não nomeia nenhum deles', () => {
     // QuerySet cortado no 20º vínculo: o organizador real ficou de fora.
-    expect(filtrarPorAutoria(vinculos, 'RIBEIRO, L. R.; Semana Nacional. 2014.', 'tecnica')).toEqual([]);
+    expect(filtrarPorAutoria(vinculos, 'RIBALTA, L. R.; Semana Nacional. 2014.', 'tecnica')).toEqual([]);
   });
 
   test('não toca em orientações — lá a citação nomeia o aluno', () => {
-    expect(filtrarPorAutoria(vinculos, 'Cecilia Alves Guimaraes. Aguas que conectam. Inicio: 2026.', 'concluidas'))
+    expect(filtrarPorAutoria(vinculos, 'Celina Alvorada Guimarana. Projeto de exemplo. Inicio: 2026.', 'concluidas'))
       .toEqual(vinculos);
   });
 
   test('vínculo único passa sem conferência', () => {
-    expect(filtrarPorAutoria([vinculos[0]], 'RIBEIRO, L. R.; Semana Nacional. 2014.', 'tecnica'))
+    expect(filtrarPorAutoria([vinculos[0]], 'RIBALTA, L. R.; Semana Nacional. 2014.', 'tecnica'))
       .toEqual([vinculos[0]]);
   });
 

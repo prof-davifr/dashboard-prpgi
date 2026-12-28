@@ -25,8 +25,10 @@ const REPORT_INTERNO_PATH = path.join(__dirname, '..', 'dados', 'validacao', 're
 // Fonte única (src/shared.js). As cidades vêm em maiúsculas, mas CITY_TO_CAMPUS
 // abaixo normaliza para minúsculas sem acento — a caixa é indiferente aqui.
 const { CAMPUS_TO_CITY } = require('../src/shared');
+const { codigoServidor, usarSaltExistente } = require('./build');
 
-// ─── Servidor ID → Name mapping (from SUAPCNPQ XLSX files) ────────────
+// ─── código do servidor → nome (XLSX do SUAP) ─────────────────────────
+// O data.json traz o código, não o SIAPE, então o mapa também é por código.
 function buildServidorNameMap() {
   const map = {};
   const dir = path.join(__dirname, '..', 'dados', 'scraper-SUAPCNPQ');
@@ -34,6 +36,7 @@ function buildServidorNameMap() {
     console.warn('  Aviso: pasta dados/scraper-SUAPCNPQ não encontrada. Nomes não serão resolvidos.');
     return map;
   }
+  usarSaltExistente();
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.xlsx'));
   for (const file of files) {
     try {
@@ -45,7 +48,7 @@ function buildServidorNameMap() {
             const matches = [...row['Servidor'].matchAll(/Vinculo: (.+?) \((\d{5,})\)/g)];
             for (const m of matches) {
               const name = m[1].trim();
-              const id = m[2];
+              const id = codigoServidor(m[2]);
               if (!map[id]) map[id] = name;
             }
           }
@@ -55,7 +58,7 @@ function buildServidorNameMap() {
       // skip problematic files
     }
   }
-  console.log(`  ${Object.keys(map).length} servidores mapeados (ID → nome)`);
+  console.log(`  ${Object.keys(map).length} servidores mapeados (código → nome)`);
   return map;
 }
 
@@ -216,7 +219,7 @@ function main() {
   const dashRecords = loadDashboard();
   console.log(`  ${dashRecords.length} registros no Dashboard (inovacao[])`);
 
-  console.log('Carregando mapa de servidores (ID → nome)...');
+  console.log('Carregando mapa de servidores (código → nome)...');
   const servidorNome = buildServidorNameMap();
 
   // Index both sides by normalized key
@@ -419,7 +422,7 @@ function main() {
     emitPublico('|------|--------|-----|-------------|');
 
     for (const r of onlyDashRecords) {
-      const nome = servidorNome[r.servidor] || `ID ${r.servidor} (não mapeado)`;
+      const nome = servidorNome[r.servidor] || `código ${r.servidor} (não mapeado)`;
       const registro = r.normalized.join(', ');
       emitInterno(`| ${r.tipo} | ${r.campus} | ${r.ano} | ${nome} | ${registro} |`);
       emitPublico(`| ${r.tipo} | ${r.campus} | ${r.ano} | ${registro} |`);
@@ -582,7 +585,7 @@ function main() {
   emit();
   const semNome = onlyDashRecords.filter(r => !servidorNome[r.servidor]);
   if (semNome.length > 0) {
-    emitInterno(`> 💡 **Nota:** ${semNome.length} registros exibem apenas o ID numérico do servidor, pois o nome não foi encontrado no mapa de servidores. O ID pode ser cruzado com a base do SUAP/DP-PRPGI para obter nome completo e e-mail.`);
+    emitInterno(`> 💡 **Nota:** ${semNome.length} registros exibem apenas o código do servidor, pois o nome não foi encontrado no mapa de servidores.`);
   }
   emit();
   emit('---');

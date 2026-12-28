@@ -20,10 +20,10 @@
  *                     registrou para o ativo (`nit-estrutura.json`, gerado por
  *                     `extrair-nit.js`). Vale para o ativo inteiro: todos os
  *                     registros dele ficam nesse campus, e os níveis 1 e 2 só
- *                     dão o SIAPE de cada autor;
+ *                     dão o servidor de cada autor;
  *   1. número INPI  — casa com o registro que o pesquisador declarou no Lattes,
- *                     e herda dele o campus e o SIAPE;
- *   2. nome do autor — resolve o SIAPE pelo nome, contra a base do SUAP;
+ *                     e herda dele o campus e o servidor;
+ *   2. nome do autor — resolve o servidor pelo nome, contra a base do SUAP;
  *   3. nenhum        — o campo `campus` fica de fora. O registro conta nos KPIs
  *                     e some do mapa. Não invente um código: `CODIGOS_VALIDOS`
  *                     em validate-data.js recusaria.
@@ -45,7 +45,7 @@ const fs = require('fs');
 const path = require('path');
 const XLSX = require('xlsx');
 
-const { parseCSV, extrairVinculos, SHEET_MAP_DETALHADO } = require('./build');
+const { parseCSV, extrairVinculos, SHEET_MAP_DETALHADO, codigoServidor, usarSaltExistente } = require('./build');
 const { validate } = require('./validate-data');
 const { normalizeINPI, extractDashboardNumber } = require('./comparar_pi');
 
@@ -86,6 +86,7 @@ function chaveINPI(numero) {
 
 /**
  * Índice `chaveINPI -> [{ Servidor, campus }]` a partir do `inovacao` atual.
+ * `Servidor` é o código publicado, nunca o SIAPE.
  *
  * Só funciona enquanto o array ainda vier do Lattes. Depois da primeira troca
  * de fonte, o resultado já está no `inpi-campus.json`.
@@ -108,7 +109,8 @@ function indexarLattes(inovacao) {
 // ─── nível 2: resolver o autor pelo nome ─────────────────────────────────────
 
 /**
- * Percorre os XLSX do SUAP e devolve `nome normalizado -> { Servidor, campus }`.
+ * Percorre os XLSX do SUAP e devolve `nome normalizado -> { Servidor, campus }`,
+ * com o SIAPE já trocado pelo código que o data.json publica.
  *
  * O mesmo servidor aparece em vários campi quando muda de lotação; fica o
  * primeiro, que é o critério que `build.js` já usa para o mapa de nomes.
@@ -118,6 +120,7 @@ function mapearNomesDoSuap(log = () => {}) {
     log(`  ${path.relative(RAIZ, DIR_LATTES)} não existe — nível 2 da cascata desligado.`);
     return null;
   }
+  usarSaltExistente();
   const mapa = new Map();
   for (const arquivo of fs.readdirSync(DIR_LATTES).filter((f) => f.endsWith('.xlsx'))) {
     const campus = path.basename(arquivo, '.xlsx').split('-')[0].toUpperCase();
@@ -127,7 +130,7 @@ function mapearNomesDoSuap(log = () => {}) {
       for (const linha of XLSX.utils.sheet_to_json(wb.Sheets[aba], { raw: false, defval: null })) {
         for (const v of extrairVinculos(linha['Servidor'])) {
           const chave = normalizeName(v.nome);
-          if (chave && !mapa.has(chave)) mapa.set(chave, { Servidor: v.id, campus });
+          if (chave && !mapa.has(chave)) mapa.set(chave, { Servidor: codigoServidor(v.id), campus });
         }
       }
     }
@@ -145,7 +148,7 @@ function lerMapa() {
 
 function gravarMapa(vinculos) {
   const conteudo = {
-    _leia_me: 'Gerado por scripts/refresh-inovacao.js. Liga o número INPI ao servidor e ao campus, '
+    _leia_me: 'Gerado por scripts/refresh-inovacao.js. Liga o número INPI ao código do servidor e ao campus, '
       + 'para que o GitHub Actions atribua campus sem os arquivos brutos de dados/, que são gitignored.',
     geradoEm: new Date().toISOString(),
     vinculos,
@@ -276,23 +279,24 @@ function converter(linhas, contexto) {
  * Recusa qualquer nome de pessoa no array que vai para o data.json público.
  *
  * O CSV do INPI traz `titular` e `autores` por extenso. Eles servem só para
- * resolver o SIAPE aqui dentro. A assinatura de um nome que escapou é um valor
+ * resolver o servidor aqui dentro. A assinatura de um nome que escapou é um valor
  * com espaço ou com letra acentuada — nenhum campo legítimo de `inovacao` tem
  * qualquer um dos dois.
  */
 function conferirLGPD(inovacao) {
+  // A mensagem cita só o campo: o log do GitHub Actions também é público.
   const suspeitos = [];
   for (const r of inovacao) {
     for (const [campo, valor] of Object.entries(r)) {
       if (campo === 'Tipo' || campo === 'Situacao') continue; // rótulos fixos, não são pessoas
       if (typeof valor === 'string' && /\s|[À-ÿ]/.test(valor)) {
-        suspeitos.push(`${campo}="${valor}"`);
+        suspeitos.push(campo);
       }
     }
   }
   if (suspeitos.length) {
     throw new Error(
-      'dado pessoal chegaria ao data.json público:\n  ' + [...new Set(suspeitos)].slice(0, 10).join('\n  ')
+      `dado pessoal chegaria ao data.json público: ${suspeitos.length} valor(es) em ${[...new Set(suspeitos)].join(', ')}`
     );
   }
 }

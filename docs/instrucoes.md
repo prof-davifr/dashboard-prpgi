@@ -7,7 +7,7 @@
     2.  `SF_1947_2027.xls` (Campus Simões Filho)
     3.  `coletor_dgp_ifba(2).csv` (Grupos de Pesquisa)
 - **Unificação de Dados:** Para uma visão institucional completa, os dados das abas "Produções Bibliográficas", "Produções Técnicas", "Orientações Concluídas" e "Orientações em Andamento" dos dois arquivos `.xls` (CFO e SF) devem ser unificados em uma única base de dados para cada tipo de produção/orientação.
-- **Tratamento da Coluna `Servidor`:** Esta coluna contém um código complexo (`<VinculoQueryset ...>`). O sistema deve extrair o `ID` numérico (ex: 3451375) e o `Nome` do servidor. O `ID` deve ser usado como a chave primária para todas as contagens e agrupamentos.
+- **Tratamento da Coluna `Servidor`:** Esta coluna contém um código complexo (`<VinculoQueryset ...>`). O sistema deve extrair o `ID` numérico (ex: 0000001) e o `Nome` do servidor. No `data.json` publicado, o `ID` sai trocado por um código (LGPD). O `ID` deve ser usado como a chave primária para todas as contagens e agrupamentos.
 - **Múltiplos Autores:** Uma mesma produção pode ter vários `IDs` de servidores na coluna `Servidor`. Para métricas como "Servidores com Produção", cada ID único deve ser contabilizado uma única vez, independentemente de quantas produções tenha.
 - **Estrato Qualis:** Para análises de qualidade, considerar apenas valores de estrato como "A1", "A2", "B1", etc. Valores vazios, hífens ("-") ou "Não informado" devem ser desconsiderados ou agrupados como "Sem Estrato".
 - **Filtro de Período (Slicer):** Todas as seções, exceto "Grupos de Pesquisa" e "Inovação" (que já tem seu próprio período), devem ser influenciadas por um filtro global de período. Os períodos predefinidos são:

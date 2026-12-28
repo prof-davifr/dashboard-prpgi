@@ -26,7 +26,7 @@
  *   - pós-graduação do SUAP (`dados/scraper-SUAPPos/`): aluno e campus;
  *   - iniciação científica (`dados/ic/`): orientador e bolsista, com o campus
  *     do projeto;
- *   - `inpi-campus.json`: SIAPE e campus que a cascata já resolveu;
+ *   - `inpi-campus.json`: código do servidor e campus que a cascata já resolveu;
  *   - busca no SUAP (`dados/inpi/suap-busca.json`, de
  *     `buscar-inventores-suap.js`): servidores pela lotação, alunos pelo campus
  *     do curso.
@@ -42,7 +42,8 @@ const fs = require('fs');
 const path = require('path');
 const XLSX = require('xlsx');
 
-const { parseCSV, extrairVinculos, SHEET_MAP_DETALHADO, normalizeCampusCode, pseudonymize } = require('./build');
+const { parseCSV, extrairVinculos, SHEET_MAP_DETALHADO, normalizeCampusCode, pseudonymize,
+  codigoServidor, usarSaltExistente } = require('./build');
 const { chaveINPI, TIPO_POR_BASE } = require('./refresh-inovacao');
 const { mapUnidadeToCampus } = require('../src/shared');
 
@@ -66,13 +67,13 @@ const ehAluno = (linha) => !linha.SIAPE && /Aluno|Estudante|Bolsista/.test(linha
  * publicar: o pseudônimo é salgado (o mesmo `pseudonymize` dos bolsistas de
  * IC) e serve só para contar alunos distintos. Nenhum nome sai daqui.
  */
-function mapaDeAlunos(detalhe) {
+function mapaDeAlunos(detalhe, salt) {
   const mapa = {};
   for (const l of detalhe) {
     if (!l.Inventor || l['Método'] === 'não encontrado' || !ehAluno(l)) continue;
     const chave = chaveINPI(l['Número INPI']);
     if (!chave) continue;
-    const pseudo = pseudonymize(chaveNome(l.Inventor));
+    const pseudo = pseudonymize(chaveNome(l.Inventor), salt);
     if (!mapa[chave]) mapa[chave] = [];
     if (!mapa[chave].includes(pseudo)) mapa[chave].push(pseudo);
   }
@@ -218,16 +219,24 @@ function carregarSuap(indice, campusPorSiape) {
   return n;
 }
 
-/** SIAPE -> campus que a cascata já gravou em inpi-campus.json. */
-function carregarMapaInpi(campusPorSiape) {
+/**
+ * SIAPE -> campus que a cascata já gravou em inpi-campus.json. O arquivo traz o
+ * código do servidor; o SIAPE volta pelos servidores que o índice conhece.
+ */
+function carregarMapaInpi(indice, campusPorSiape) {
   const arquivo = path.join(RAIZ, 'inpi-campus.json');
   if (!fs.existsSync(arquivo)) return;
   const { vinculos = {} } = JSON.parse(fs.readFileSync(arquivo, 'utf-8'));
+  const siapePorCodigo = new Map();
+  for (const siape of [...campusPorSiape.keys(), ...[...indice.pessoas.values()].map((p) => p.siape)]) {
+    if (siape) siapePorCodigo.set(codigoServidor(siape), siape);
+  }
   for (const lista of Object.values(vinculos)) {
     for (const v of lista) {
-      if (!v.Servidor || !v.campus) continue;
-      if (!campusPorSiape.has(v.Servidor)) campusPorSiape.set(v.Servidor, new Map());
-      const m = campusPorSiape.get(v.Servidor);
+      const siape = siapePorCodigo.get(v.Servidor);
+      if (!siape || !v.campus) continue;
+      if (!campusPorSiape.has(siape)) campusPorSiape.set(siape, new Map());
+      const m = campusPorSiape.get(siape);
       if (!m.has(v.campus)) m.set(v.campus, 1);
     }
   }
@@ -293,6 +302,7 @@ function main() {
   const hoje = new Date().toISOString().slice(0, 10);
   const saida = process.argv[3] || path.join(RAIZ, 'dados', 'inpi', `inventores-${hoje}.xlsx`);
 
+  const salt = usarSaltExistente();
   const indice = novoIndice();
   const campusPorSiape = new Map();
   console.log(`Lattes: ${carregarLattes(indice, campusPorSiape)} vínculos`);
@@ -300,7 +310,7 @@ function main() {
   console.log(`Pós-graduação: ${carregarPos(indice)} alunos`);
   console.log(`Iniciação científica: ${carregarIc(indice)} projetos`);
   console.log(`Busca no SUAP: ${carregarSuap(indice, campusPorSiape)} vínculos`);
-  carregarMapaInpi(campusPorSiape);
+  carregarMapaInpi(indice, campusPorSiape);
   console.log(`${indice.pessoas.size} pessoas no índice`);
   const idxPU = porPrenomeUltimo(indice.pessoas);
 
@@ -422,7 +432,7 @@ function main() {
   XLSX.writeFile(wb, saida);
 
   // Versionado: o CI do refresh-inovacao não tem `dados/` nem o SUAP.
-  const alunos = mapaDeAlunos(detalhe);
+  const alunos = mapaDeAlunos(detalhe, salt);
   fs.writeFileSync(ALUNOS_JSON, JSON.stringify({
     _leia_me: 'Gerado por scripts/inventores-inpi.js. Número INPI -> pseudônimos (salgados) dos alunos entre ' +
       'os inventores. Só serve para contar alunos distintos no card "Alunos Inventores". Sem nomes.',

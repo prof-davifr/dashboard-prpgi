@@ -51,7 +51,10 @@ Always run `npm run build`, `npm run validate` and `npm test` after touching the
 - `posgraduacao`: `nome`, `matricula`, `email_academico`, `email_pessoal` are **not emitted**; `dedupKey` is a pseudonymized matrícula.
 - `ic`: `orientador` and `bolsista` are pseudonyms — the dashboard only uses them for distinct counts (`renderKPIsIC`).
 - `titulacao`: counts only (`servidores`, `comLattes` per categoria × vínculo × titulação × campus). The collection in `dados/` has matrículas; `tests/titulacao.test.js` pins the six published fields.
-- Lattes datasets already carry only the SIAPE ID in `Servidor`, never a name.
+- Lattes datasets and `inovacao`: `Servidor` is a 16-hex code from `codigoServidor()`, never the SIAPE nor a name. The same goes for `inpi-campus.json`. Scripts that cross it with local sources must hash their side first (`usarSaltExistente()` + `codigoServidor()`). The local, gitignored `data-groups.json` keeps the real SIAPE because `relatorio-grupos-pesquisa` needs it.
+- `inpi-alunos.json`: salted pseudonyms only; `pseudonymize()` throws without a salt.
+- `npm run codigos` re-applies the codes to an older `data.json` that comes back through a pull or merge (idempotent; never merge that file textually).
+- `scripts/validate-data.js` keeps a closed list of publishable fields (`CAMPOS`). With the local `data-groups.json` present it also looks for known names and SIAPEs in every versioned text.
 
 `pseudonymize()` (top of `scripts/build.js`) hashes with a salt kept in two unversioned places: `.build-salt` at the repo root (what the build reads) and `~/.config/dashboard-prpgi/build-salt` (backup, outside the tree). Both `0600` — it is a secret; with it, the pseudonyms are brute-forceable.
 
@@ -88,9 +91,9 @@ someone else's intellectual property. The source is now the INPI itself.
 - **Campus cascade**: the INPI never gives a campus. Level 0 takes the
   `estrutura` the PRPGI intellectual-property sector registered
   (`nit-estrutura.json`) and puts every record of the asset there — levels 1–2
-  then only supply each author's SIAPE. Level 1 matches the INPI
+  then only supply each author's servidor code. Level 1 matches the INPI
   number against the Lattes record; level 2 resolves the author's name to a
-  SIAPE; level 3 omits `campus` entirely (never invent an `NA` code —
+  servidor code; level 3 omits `campus` entirely (never invent an `NA` code —
   `CODIGOS_VALIDOS` in `scripts/validate-data.js` would reject it).
 - **Ativos vs. inativos**: the tab's only KPI is "Total de Registros Ativos
   (PI)". It skips records with `Inativo: true`, which `refresh-inovacao.js`

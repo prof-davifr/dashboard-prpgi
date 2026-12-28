@@ -151,7 +151,7 @@ document.querySelector('.tabs') && document.querySelector('.tabs').addEventListe
   abas[alvo].click();
 });
 
-// Extract distinct Servidor ID
+// Códigos distintos de servidor (pseudônimos do build, nunca o SIAPE)
 function extractServidorIds(records) {
   const ids = new Set();
   records.forEach(r => {

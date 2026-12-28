@@ -43,7 +43,7 @@ describe('chaveINPI', () => {
 
 describe('normalizeName', () => {
   test('acento e caixa não impedem o casamento com a base do SUAP', () => {
-    expect(normalizeName('VINÍCIUS SOUZA COSTA')).toBe('vinicius souza costa');
+    expect(normalizeName('VINÍCIUS SOUTELO COSTEIRA')).toBe('vinicius soutelo costeira');
     expect(normalizeName('  Ana   Carolina  ')).toBe('ana carolina');
   });
 });
@@ -51,20 +51,20 @@ describe('normalizeName', () => {
 // ─── cascata de campus ───────────────────────────────────────────────────────
 
 const LATTES = [
-  { Ano: '2024', Tipo: 'Software', campus: 'BAR', Servidor: '3074425',
+  { Ano: '2024', Tipo: 'Software', campus: 'BAR', Servidor: '0000001',
     dedupKey: 'registrosoupatentesoftwarenumerodoregistrobr5120240039597dataderegistro22102024titulox' },
-  { Ano: '2022', Tipo: 'Patente', campus: 'SSA', Servidor: '1111111',
+  { Ano: '2022', Tipo: 'Patente', campus: 'SSA', Servidor: '0001111',
     dedupKey: 'registrosoupatentepatentenumerodoregistrobr102022024466dataderegistro30112022titulos' },
 ];
 
 describe('indexarLattes', () => {
   test('indexa pelo número INPI que está dentro do dedupKey', () => {
     const idx = indexarLattes(LATTES);
-    expect(idx.get('5120240039597')).toEqual([{ Servidor: '3074425', campus: 'BAR' }]);
+    expect(idx.get('5120240039597')).toEqual([{ Servidor: '0000001', campus: 'BAR' }]);
   });
 
   test('o mesmo número com dois servidores vira uma lista de dois', () => {
-    const idx = indexarLattes([...LATTES, { ...LATTES[0], Servidor: '2222222', campus: 'VC' }]);
+    const idx = indexarLattes([...LATTES, { ...LATTES[0], Servidor: '0002222', campus: 'VC' }]);
     expect(idx.get('5120240039597')).toHaveLength(2);
   });
 
@@ -76,13 +76,13 @@ describe('indexarLattes', () => {
 
 describe('resolverVinculos', () => {
   const idxLattes = indexarLattes(LATTES);
-  const mapaNomes = new Map([['vinicius souza costa', { Servidor: '9999999', campus: 'FS' }]]);
+  const mapaNomes = new Map([['vinicius soutelo costeira', { Servidor: '0009999', campus: 'FS' }]]);
   const contexto = { idxLattes, mapaNomes, mapaSalvo: {} };
 
   test('nível 1: o número INPI casa com o Lattes e herda campus e servidor', () => {
     const r = resolverVinculos({ numeroPedido: 'BR 51 2024 003959 7' }, contexto);
     expect(r.nivel).toBe(1);
-    expect(r.vinculos).toEqual([{ Servidor: '3074425', campus: 'BAR' }]);
+    expect(r.vinculos).toEqual([{ Servidor: '0000001', campus: 'BAR' }]);
   });
 
   test('nível 1: o mapa versionado responde quando o Lattes já não está lá', () => {
@@ -91,17 +91,17 @@ describe('resolverVinculos', () => {
     // seguinte — e é essa a execução que roda no GitHub Actions.
     const r = resolverVinculos({ numeroPedido: 'BR 10 2019 000139 9' }, {
       idxLattes: new Map(), mapaNomes: null,
-      mapaSalvo: { 1020190001399: [{ Servidor: '5555555', campus: 'JEQ' }] },
+      mapaSalvo: { 1020190001399: [{ Servidor: '0005555', campus: 'JEQ' }] },
     });
     expect(r.nivel).toBe(1);
-    expect(r.vinculos).toEqual([{ Servidor: '5555555', campus: 'JEQ' }]);
+    expect(r.vinculos).toEqual([{ Servidor: '0005555', campus: 'JEQ' }]);
   });
 
   test('nível 2: sem número casado, o nome do autor resolve o SIAPE', () => {
     const r = resolverVinculos(
-      { numeroPedido: 'BR 51 2026 006597 6', autores: 'VINÍCIUS SOUZA COSTA' }, contexto);
+      { numeroPedido: 'BR 51 2026 006597 6', autores: 'VINÍCIUS SOUTELO COSTEIRA' }, contexto);
     expect(r.nivel).toBe(2);
-    expect(r.vinculos).toEqual([{ Servidor: '9999999', campus: 'FS' }]);
+    expect(r.vinculos).toEqual([{ Servidor: '0009999', campus: 'FS' }]);
   });
 
   test('nível 2: autor que não é do IFBA é ignorado, não inventa vínculo', () => {
@@ -113,7 +113,7 @@ describe('resolverVinculos', () => {
 
   test('nível 3: sem dados/, o nível 2 fica desligado e o registro fica sem campus', () => {
     const r = resolverVinculos(
-      { numeroPedido: 'BR 51 2026 006597 6', autores: 'VINÍCIUS SOUZA COSTA' },
+      { numeroPedido: 'BR 51 2026 006597 6', autores: 'VINÍCIUS SOUTELO COSTEIRA' },
       { idxLattes: new Map(), mapaNomes: null, mapaSalvo: {} });
     expect(r.nivel).toBe(3);
     expect(r.vinculos).toEqual([]);
@@ -281,14 +281,14 @@ describe('converter', () => {
 describe('conferirLGPD', () => {
   test('aceita o registro que só tem código, ano e rótulo', () => {
     expect(() => conferirLGPD([
-      { Ano: '2024', Tipo: 'Software', campus: 'BAR', Servidor: '3074425', dedupKey: '5120240039597' },
+      { Ano: '2024', Tipo: 'Software', campus: 'BAR', Servidor: '0000001', dedupKey: '5120240039597' },
       { Ano: '2026', Tipo: 'Marca', dedupKey: '942841395', Situacao: 'Aguardando exame de mérito' },
     ])).not.toThrow();
   });
 
   test('recusa o nome do autor que escapou para um campo', () => {
     expect(() => conferirLGPD([
-      { Ano: '2024', Tipo: 'Software', dedupKey: '512', Servidor: 'VINÍCIUS SOUZA COSTA' },
+      { Ano: '2024', Tipo: 'Software', dedupKey: '512', Servidor: 'VINÍCIUS SOUTELO COSTEIRA' },
     ])).toThrow(/dado pessoal/);
   });
 

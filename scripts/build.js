@@ -161,6 +161,21 @@ function shortHash(value) {
 let SALT = null;
 
 /**
+ * Liga o salt que já existe nesta máquina, para os scripts que rodam fora do
+ * build. Ao contrário de `loadOrCreateSalt()`, nunca cria um: um salt novo
+ * daria códigos que não casam com os publicados.
+ */
+function usarSaltExistente(local = SALT_FILE, backup = SALT_BACKUP_FILE) {
+  const arquivo = [local, backup].find((f) => fs.existsSync(f));
+  if (!arquivo) {
+    throw new Error(`salt de pseudonimização não encontrado (${local} nem ${backup}). `
+      + 'Recupere o arquivo original; sem ele os códigos não casam com os publicados.');
+  }
+  SALT = fs.readFileSync(arquivo, 'utf-8').trim();
+  return SALT;
+}
+
+/**
  * Converte um identificador pessoal (nome, matrícula) num pseudônimo estável.
  * Valores vazios continuam vazios, para que `.filter(Boolean)` no frontend
  * siga funcionando.
@@ -168,10 +183,28 @@ let SALT = null;
 function pseudonymize(value, salt = SALT) {
   const s = (value === null || value === undefined) ? '' : value.toString().trim();
   if (!s) return '';
+  // Sem salt, qualquer um refaz o código a partir do nome ou da matrícula.
+  if (!salt) throw new Error('pseudonymize sem salt: chame usarSaltExistente() antes');
   return crypto.createHash('sha256')
     .update(salt + '\0' + s.toUpperCase())
     .digest('hex')
     .slice(0, 16);
+}
+
+const RE_CODIGO = /^[0-9a-f]{16}$/;
+
+/**
+ * Código público de um servidor. O SIAPE é dado pessoal e não vai para o
+ * data.json nem para o inpi-campus.json; a página só precisa saber se dois
+ * registros são da mesma pessoa.
+ *
+ * Um valor que já é código volta como veio, então a função pode passar de novo
+ * sobre dado publicado. SIAPE tem até 7 dígitos e não se confunde com código.
+ */
+function codigoServidor(valor, salt = SALT) {
+  const s = (valor === null || valor === undefined) ? '' : valor.toString().trim();
+  if (!s) return null;
+  return RE_CODIGO.test(s) ? s : pseudonymize(s, salt);
 }
 
 const SOURCE_LABELS = {
@@ -216,12 +249,12 @@ const SHEET_MAP_DETALHADO = { ...SHEET_MAP, 'registros e patentes': 'inovacao', 
 // Em Organização de Eventos, apenas 42% dos vínculos múltiplos trazem o
 // sobrenome do servidor na citação; em artigos são 95%.
 //
-// A citação Lattes escreve o sobrenome por extenso ("FERNANDES, A. O."), então
+// A citação Lattes escreve o sobrenome por extenso ("FIGUEIRA, A. M."), então
 // ela prova a autoria. Numa linha com dois ou mais vínculos, ficam só os
 // servidores que a citação nomeia.
 //
 // A regra não vale para orientações: lá a citação nomeia o aluno, não o
-// orientador ("Cecília Alves Guimarães. Águas que conectam... Início: 2026.").
+// orientador ("Celina Alvorada Guimarana. Projeto de exemplo... Início: 2026.").
 const CHAVES_COM_AUTORIA = new Set(['bibliografica', 'tecnica', 'inovacao']);
 
 // Partículas e sufixos não identificam ninguém, e "JUNIOR"/"NETO" aparecem em
@@ -236,8 +269,8 @@ function tokensDeNome(nome) {
   return normalizarParaBusca(nome).split(' ').filter((t) => t.length > 3 && !PARTICULAS_NOME.has(t));
 }
 
-// Uma entrada de autor Lattes é "SOBRENOME, Iniciais": "SANTOS, J. N. S. C.",
-// "ISRAEL, Haniel", "OLIVEIRA FERNANDES, A.". O sobrenome aceita duas palavras
+// Uma entrada de autor Lattes é "SOBRENOME, Iniciais": "SALGUEIRO, J. N. S. C.",
+// "ISIDORO, Hermano", "MONTALVO FIGUEIRA, A.". O sobrenome aceita duas palavras
 // porque sobrenomes compostos aparecem inteiros antes da vírgula.
 const RE_AUTOR = /([A-Za-zÀ-ÿ'-]+(?:\s+[A-Za-zÀ-ÿ'-]+)?)\s*,\s*([A-Za-zÀ-ÿ])/g;
 
@@ -255,7 +288,7 @@ function autoresDaCitacao(citacao) {
 }
 
 // Parte das citações de evento traz um organizador só, sem vírgula:
-// "I.C.F.A. JORGE; Semana Nacional de Ciência e Tecnologia. 2015." Aqui não há
+// "I.C.F.A. JORDANA; Semana Nacional de Ciência e Tecnologia. 2015." Aqui não há
 // inicial para conferir, e a comparação fica pelo sobrenome. O trecho só conta
 // como nome se for curto e sem números — caso contrário é o próprio título.
 function autorSemVirgula(citacao) {
@@ -273,8 +306,8 @@ function autorSemVirgula(citacao) {
 /**
  * Diz se a citação nomeia esta pessoa.
  *
- * Só o sobrenome não basta: "Alexandre de Oliveira Fernandes" casaria com
- * "OLIVEIRA, J. R. S.", que é outra pessoa. A inicial do prenome entra junto.
+ * Só o sobrenome não basta: "Anacleto de Montalvo Figueira" casaria com
+ * "MONTALVO, J. R. S.", que é outra pessoa. A inicial do prenome entra junto.
  * Uma citação sem lista de autores (Software, Marca) não permite julgar, e aí
  * a resposta é sim — quem decide o descarte é `filtrarPorAutoria`.
  */
@@ -284,7 +317,7 @@ function nomeNaCitacao(nome, citacao) {
   const autores = autoresDaCitacao(citacao);
   if (!autores.length) return true;
   // A inicial tem de vir de um nome anterior ao sobrenome citado. Sem isso,
-  // "Alexandre de Oliveira Fernandes" casaria com "OLIVEIRA, F. J. R." pelo F
+  // "Anacleto de Montalvo Figueira" casaria com "MONTALVO, F. J. R." pelo F
   // de Fernandes, que na citação é o prenome de outra pessoa.
   const casa = (a) => {
     const pos = tokens.findIndex((t) => a.sobrenomes.includes(t));
@@ -294,7 +327,7 @@ function nomeNaCitacao(nome, citacao) {
     return anteriores.some((t) => t[0] === a.inicial);
   };
   if (autores.some(casa)) return true;
-  // Parte dos autores vem por extenso e sem vírgula ("Marcelo Nava ; LIMA, E.
+  // Parte dos autores vem por extenso e sem vírgula ("Murilo Narciso ; LIMA, E.
   // P. R."), fora do formato acima. Aí exige-se o prenome e mais um sobrenome,
   // ambos como palavra inteira: só o sobrenome voltaria a casar com terceiros.
   const palavras = new Set(normalizarParaBusca(citacao).split(' '));
@@ -320,7 +353,7 @@ function filtrarPorAutoria(vinculos, citacao, key) {
   return vinculos.filter((v) => nomeNaCitacao(v.nome, citacao));
 }
 
-// O QuerySet vem como "<VinculoQueryset [<Vinculo: Nome Completo (123456) (Servidor)>, ...]>".
+// O QuerySet vem como "<VinculoQueryset [<Vinculo: Nome Completo (000006) (Servidor)>, ...]>".
 // O Django corta a repr no 20º item e escreve "...(remaining elements truncated)...",
 // então listas longas chegam incompletas — nada que o build possa recuperar.
 //
@@ -587,7 +620,9 @@ function selectPosGraduacaoCsvFiles(csvFiles) {
 function preservarInovacao(result, anterior) {
   if (!anterior || !Array.isArray(anterior.inovacao) || anterior.inovacao.length === 0) return false;
 
-  result.inovacao = anterior.inovacao;
+  // Um data.json publicado antes da troca por códigos ainda traz o SIAPE.
+  result.inovacao = anterior.inovacao.map((r) =>
+    (r.Servidor ? { ...r, Servidor: codigoServidor(r.Servidor) } : r));
 
   const anos = anterior.inovacao.map(r => parseInt(r.Ano, 10)).filter(a => !Number.isNaN(a));
   if (anos.length) {
@@ -876,11 +911,12 @@ function main() {
           // Extract all Servidor IDs from the VinculoQueryset string (multi-author support)
           const citacao = r["Publicação"] || r["Título"] || r["Nome"] || "";
           const todos = extrairVinculos(r["Servidor"]);
-          // Sem nenhum vínculo legível, o valor cru segue adiante como antes.
-          // Com vínculos, o filtro manda: lista vazia significa linha descartada.
-          const srvIds = todos.length
+          // Sem nenhum vínculo legível, vale o código do valor cru: conta como uma
+          // pessoa e não expõe o conteúdo. Com vínculos, o filtro manda: lista
+          // vazia significa linha descartada.
+          const srvIds = (todos.length
             ? filtrarPorAutoria(todos, citacao, key).map(v => v.id)
-            : [r["Servidor"] || null];
+            : [r["Servidor"] || null]).map(id => codigoServidor(id));
           const base = {
              Ano: r["Ano"],
              Tipo: normalizeTipo(r["Tipo"]),
@@ -1233,8 +1269,8 @@ function main() {
       .replace(/\s+/g, " ");
 
   // Maps built during xlsx pass: id→name and normalizedName→id
-  const servidorIdToName = {}; // { "2419000": "Antonio Carlos dos Santos Souza" }
-  const servidorNameToId = {}; // { "antonio carlos dos santos souza": "2419000" }
+  const servidorIdToName = {}; // { "0000001": "Fulano de Exemplo" }
+  const servidorNameToId = {}; // { "fulano de exemplo": "0000001" }
 
   // Re-process XLS files with full detail
   const detailedProductions = {
@@ -1384,6 +1420,9 @@ module.exports = {
   pseudonymize,
   shortHash,
   loadOrCreateSalt,
+  usarSaltExistente,
+  codigoServidor,
+  RE_CODIGO,
   SALT_FILE,
   SALT_BACKUP_FILE,
   getSourceKey,

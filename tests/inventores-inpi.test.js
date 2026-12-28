@@ -49,22 +49,22 @@ describe('acharPessoa', () => {
 describe('leitura das listas do SUAP', () => {
   const { lerServidores, lerAlunos, buscar } = require('../scripts/buscar-inventores-suap');
 
-  const servidor = '| [Visualizar](/rh/servidor/1234567/ "Ver Tereza Quirino Albuquerque (1234567)") |  | ' +
-    'Tereza Quirino Albuquerque (1234567)  [t@x](mailto:t@x) | Cargo:  PROFESSOR  Situação:  ATIVO PERMANENTE - 01 | ' +
+  const servidor = '| [Visualizar](/rh/servidor/0001234/ "Ver Tereza Quirino Albuquerque (0001234)") |  | ' +
+    'Tereza Quirino Albuquerque (0001234)  [t@x](mailto:t@x) | Cargo:  PROFESSOR  Situação:  ATIVO PERMANENTE - 01 | ' +
     'SIAPE Lotação:  DEPEN/VDC  SIAPE Exercício:  DEPEN/VDC  SUAP:  DEPEN/VDC |';
-  const aluno = '| [Visualizar](/edu/aluno/202312340001/ "Ver Caio Teixeira Lemos (202312340001)") |  | ' +
-    'CAIO TEIXEIRA LEMOS  Matrícula:  202312340001  Curso:  374 - Eletromecânica (Simões Filho)  Situação:  Matriculado | 2 | 2023 | - |';
+  const aluno = '| [Visualizar](/edu/aluno/20491290001/ "Ver Caio Teixeira Lemos (20491290001)") |  | ' +
+    'CAIO TEIXEIRA LEMOS  Matrícula:  20491290001  Curso:  374 - Eletromecânica (Simões Filho)  Situação:  Matriculado | 2 | 2023 | - |';
 
   test('servidor: SIAPE, situação e campus da lotação', () => {
     expect(lerServidores(`## Servidores\n${servidor}\n`)).toEqual([{
-      nome: 'Tereza Quirino Albuquerque', siape: '1234567', situacao: 'ATIVO PERMANENTE - 01',
+      nome: 'Tereza Quirino Albuquerque', siape: '0001234', situacao: 'ATIVO PERMANENTE - 01',
       setor: 'DEPEN/VDC', campus: 'VC',
     }]);
   });
 
   test('aluno: matrícula, curso e campus pela cidade do curso', () => {
     const [a] = lerAlunos(aluno);
-    expect(a).toMatchObject({ matricula: '202312340001', campus: 'SF', situacao: 'Matriculado' });
+    expect(a).toMatchObject({ matricula: '20491290001', campus: 'SF', situacao: 'Matriculado' });
   });
 
   test('a busca só aceita nome igual: trecho parecido não conta', () => {
@@ -81,16 +81,21 @@ describe('mapaDeAlunos', () => {
   test('aluno é quem tem vínculo de aluno e não tem SIAPE', () => {
     expect(ehAluno(linha('1', 'X', 'Aluno (Formado)'))).toBe(true);
     expect(ehAluno(linha('1', 'X', 'Bolsista de IC'))).toBe(true);
-    expect(ehAluno(linha('1', 'X', 'Aluno de pós-graduação', '1234567'))).toBe(false);
+    expect(ehAluno(linha('1', 'X', 'Aluno de pós-graduação', '0001234'))).toBe(false);
     expect(ehAluno(linha('1', 'X', 'Servidor'))).toBe(false);
+  });
+
+  test('sem salt não há pseudônimo', () => {
+    expect(() => mapaDeAlunos([linha('BR 51 2026 000001 0', 'Caio Teixeira Lemos', 'Aluno (Formado)')]))
+      .toThrow(/salt/);
   });
 
   test('um aluno em dois registros dá o mesmo pseudônimo, e nenhum nome sai', () => {
     const mapa = mapaDeAlunos([
       linha('BR 51 2026 000001 0', 'Caio Teixeira Lemos', 'Aluno (Formado)'),
       linha('BR 51 2026 000002 0', 'CAIO TEIXEIRA LEMOS', 'Estudante (DGP)'),
-      linha('BR 51 2026 000002 0', 'Tereza Quirino Albuquerque', 'Servidor', '1234567'),
-    ]);
+      linha('BR 51 2026 000002 0', 'Tereza Quirino Albuquerque', 'Servidor', '0001234'),
+    ], 'salt-de-teste');
     expect(Object.keys(mapa)).toEqual(['5120260000010', '5120260000020']);
     expect(mapa['5120260000010']).toEqual(mapa['5120260000020']);
     expect(JSON.stringify(mapa)).not.toMatch(/caio|tereza/i);

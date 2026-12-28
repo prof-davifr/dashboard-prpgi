@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "validate": "node scripts/validate-data.js",
+    "codigos": "node scripts/aplicar-codigos.js",
     "start": "npx live-server --port=8080",
     "test": "jest",
     "test:e2e": "playwright test",
