@@ -20,12 +20,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
 const XLSX = require('xlsx');
 
 const { normalizeCampusCode } = require('./build');
 const { mapUnidadeToCampus } = require('../src/shared');
 const { chaveNome } = require('./inventores-inpi');
+const { suapEmArquivo } = require('./suap-em-arquivo');
 
 const RAIZ = path.resolve(__dirname, '..');
 const CACHE_PADRAO = path.join(RAIZ, 'dados', 'inpi', 'suap-busca.json');
@@ -71,7 +71,7 @@ function lerAlunos(md) {
 }
 
 function suapLer(caminho) {
-  return execFileSync('suap', ['ler', caminho], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
+  return suapEmArquivo(['ler', caminho]);
 }
 
 /**

@@ -35,7 +35,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { suapEmArquivo } = require('./suap-em-arquivo');
 const { TITULACOES_SUAP, CATEGORIAS } = require('./titulacao-suap');
 
 const RAIZ = path.join(__dirname, '..');
@@ -59,7 +59,7 @@ function criarSuap(pastaCache) {
   return (...args) => {
     const arquivo = path.join(pastaCache, nomeNoCache(args));
     if (fs.existsSync(arquivo)) return fs.readFileSync(arquivo, 'utf-8');
-    const saida = execFileSync('suap', args, { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
+    const saida = suapEmArquivo(args);
     fs.mkdirSync(pastaCache, { recursive: true });
     fs.writeFileSync(arquivo, saida);
     return saida;
