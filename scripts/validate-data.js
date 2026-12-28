@@ -190,7 +190,8 @@ const TELEFONE = /\(\d{2}\)\s?9?\d{4}-?\d{4}\b|\b9\d{4}-\d{4}\b/g;
 const VINCULO_COM_NUMERO = /Vinculo:[^()\n]*\((\d{5,})\)/gi;
 
 // Número com rótulo de matrícula. Exemplo inventado começa com "000".
-const NUMERO_ROTULADO = /(?:siape|matr[ií]cula|servidor(?:\s+id)?|\bID)["'`]?\s*(?:[:=(]|ex:|,)\s*(?:ex:\s*)?["'`(]*(\d{5,})\b/gi;
+// Até 15 dígitos: um código de 16 pode sair só com algarismos.
+const NUMERO_ROTULADO = /(?:siape|matr[ií]cula|servidor(?:\s+id)?|\bID)["'`]?\s*(?:[:=(]|ex:|,)\s*(?:ex:\s*)?["'`(]*(\d{5,15})\b/gi;
 const INVENTADO = /^000|^20491290001$/;
 
 // data.json é validado campo a campo acima; package-lock e afins têm "e-mails"
