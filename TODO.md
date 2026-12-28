@@ -254,11 +254,11 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 - [x] **Pseudônimos dos alunos inventores refeitos com salt** — `inventores-inpi.js` carrega o salt, e `pseudonymize()` falha sem ele
 - [x] **`npm run validate` reprova por padrão** — lista fechada de campos, código obrigatório nos campos de pessoa, vínculo, e-mail, CPF, matrícula rotulada e, com o `data-groups.json` local, nomes e matrículas conhecidos
 - [x] **Exemplos de testes, comentários e documentação com nomes e números inventados**
-- [ ] **Repetir a limpeza do histórico** (exige `push --force`). Conferido em 28/12/2026: o merge já está em `origin/main` (`99e8134`), então a limpeza pode ser feita
+- [ ] **Repetir a limpeza do histórico** — ação do dono, liberada desde 28/12/2026
 
 ### LGPD — limpeza do histórico (dez/2026)
 - [x] **Histórico reescrito em 24/12/2026** — nomes, matrículas e e-mails saíram das versões antigas de `data.json` e das planilhas brutas, aqui e no `relatorio-grupos-pesquisa`. Todos os commits foram mantidos, com códigos novos
-- [ ] **Pedir ao suporte do GitHub a remoção dos commits antigos dos quatro repositórios e da ref do PR #1 daqui** — até lá, os links antigos ainda abrem os arquivos
+- [ ] **Terminar com o suporte do GitHub a limpeza de 24/12/2026** — ação do dono; o passo a passo fica fora deste repositório
 - [x] **Histórico do `scraper-SUAPCNPQ` reescrito em 24/12/2026** — a pasta `data/`, com planilhas do Lattes, saiu dos commits antigos
 - [x] **Histórico do `scraper-DGP` reescrito em 24/12/2026** — a planilha de amostra antiga e os e-mails saíram; ficou só a amostra sem nomes
 
@@ -309,6 +309,9 @@ Frontend estático (Chart.js + Leaflet + SheetJS) + pipeline ETL em `scripts/bui
 - [x] **Lattes recoletado (2024-2026, 29 campi)** — `core/scraper.py` do `scraper-SUAPCNPQ` esperava a tabela de resultados com o limite de 120 min, três vezes; IFBA e PO não têm produção e nunca renderizam tabela, então a coleta inteira travava. Novo `TABLE_TIMEOUT` (10 min, ajustável por `SUAP_TABLE_TIMEOUT_MIN`) marca o campus como "sem produção" e segue
 - [x] **Histórico preservado no merge** — o SUAP trocou as siglas de três campi (FS→FSA, PA→PAF, VC→VDC) e o coletor abriu arquivos novos, sem histórico; além disso 19 campi antes vinham de `dados/old/` (2000-2026). O primeiro build perdeu 1094 registros técnicos. Rodando `merge_production_data` dos arquivos antigos sobre os mestres, nada se perde: bibliográfica +2706, técnica +2072, inovação +43, concluídas +1132, andamento +368
 - [x] **Campus Itabuna (ITA)** — o SUAP passou a listar Itabuna como campus. `CAMPUS_TO_CITY` ganhou `ITA: ITABUNA` (26 códigos), as coordenadas já existiam em `IFBA_COORDS` porque o DGP listava Itabuna como unidade, e o filtro de campus do `index.html` ganhou a opção. 8 registros
+
+### Código de Itabuna na pós (28/12/2026)
+- [x] **Aluno da pós com o campus "Itabuna" por extenso virava `ITB`** — o código do mapa é `ITA`, e o `validate` reprovaria a base inteira, parando a publicação mensal. A tabela virou `CAMPUS_POR_NOME`, com teste. Nenhum dado publicado muda: a planilha de 22/12 só traz siglas
 
 ### Automação e estado das bases (31/08/2026)
 - [x] **Refresh automático dos grupos de pesquisa rodando ponta a ponta** — a rodada agendada de 31/08/2026 (run 33391536036) passou em 3m27s: clonou o `scraper-DGP`, varreu o DGP/CNPq, atualizou só o array `grupos` do `data.json`, commitou como `prof-davifr` (bb63851) e disparou o deploy do Pages (run 33391821794). O ciclo semanal não depende de credencial nem de `dados/`

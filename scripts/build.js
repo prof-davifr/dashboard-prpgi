@@ -29,6 +29,24 @@ const CAMPUS_CODE_FIX = {
 // fim, porque um nome fora do registro volta a duplicar o programa no gráfico.
 const cursosPosSemRegistro = new Set();
 
+// Campus que a planilha da pós traz por extenso, às vezes com a acentuação perdida.
+const CAMPUS_POR_NOME = {
+  'Salvador': 'SSA',
+  'Brumado': 'BRU',
+  'Camaari': 'CAM',
+  'Jequi': 'JEQ',
+  'Porto Seguro': 'PS',
+  'Ubaitaba': 'UBA',
+  'Valena': 'VAL',
+  'Vitria da Conquista': 'VC',
+  'Bom Jesus da Lapa': 'BJL',
+  'Itabuna': 'ITA',
+  'Juazeiro': 'JUA',
+  'Lauro de Freitas': 'LF',
+  'Macaubas': 'MCB',
+  'Paulo Afonso': 'PA'
+};
+
 function normalizeCampusCode(raw) {
   const upper = (raw || '').toString().trim().toUpperCase();
   return CAMPUS_CODE_FIX[upper] || upper;
@@ -1018,26 +1036,8 @@ function main() {
              }
            }
            
-           // Map common campus names to codes
-           const campusMap = {
-             'Salvador': 'SSA',
-             'Brumado': 'BRU',
-             'Camaari': 'CAM', 
-             'Jequi': 'JEQ',
-             'Porto Seguro': 'PS',
-             'Ubaitaba': 'UBA',
-             'Valena': 'VAL',
-             'Vitria da Conquista': 'VC',
-             'Bom Jesus da Lapa': 'BJL',
-             'Itabuna': 'ITB',
-             'Juazeiro': 'JUA',
-             'Lauro de Freitas': 'LF',
-             'Macaubas': 'MCB',
-             'Paulo Afonso': 'PA'
-           };
-           
-           if (campusMap[campus]) {
-             campus = campusMap[campus];
+           if (CAMPUS_POR_NOME[campus]) {
+             campus = CAMPUS_POR_NOME[campus];
            }
            
            // Normalize non-standard codes (VDC→VC, etc.)
@@ -1433,6 +1433,7 @@ module.exports = {
   normalizeCampusCode,
   normalizePolo,
   CAMPUS_CODE_FIX,
+  CAMPUS_POR_NOME,
   isPostGraduationCsv,
   isDgpGroupsCsv,
   selectDgpGroupsCsvFiles,

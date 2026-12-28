@@ -17,6 +17,7 @@ const {
   normalizeCampusCode,
   normalizePolo,
   CAMPUS_CODE_FIX,
+  CAMPUS_POR_NOME,
   pseudonymize,
   codigoServidor,
   usarSaltExistente,
@@ -200,6 +201,18 @@ describe('parseCSV', () => {
 });
 
 // ─── CAMPUS_CODE_FIX ──────────────────────────────────────────────────────────
+
+describe('CAMPUS_POR_NOME', () => {
+  test('nome de campus do IFBA vira um código do mapa, e Itabuna é ITA', () => {
+    const { CAMPUS_TO_CITY } = require('../src/shared');
+    expect(CAMPUS_POR_NOME['Itabuna']).toBe('ITA');
+    // Cidades sem campus do IFBA: o validate reprova, para alguém decidir.
+    const semCampus = ['Bom Jesus da Lapa', 'Macaubas'];
+    for (const [nome, codigo] of Object.entries(CAMPUS_POR_NOME)) {
+      expect(codigo in CAMPUS_TO_CITY).toBe(!semCampus.includes(nome));
+    }
+  });
+});
 
 describe('normalizeCampusCode', () => {
   test('corrige as quatro grafias que as fontes produzem', () => {
